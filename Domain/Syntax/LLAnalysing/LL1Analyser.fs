@@ -1,22 +1,19 @@
 ﻿module Nt.Syntax.LLAnalysing.LL1Analyser
 
-open System.IO
 open System.Text.RegularExpressions
 
 open Nt.Parser
-open Nt.Parser.Symbols
 open Nt.Parser.Structures
 open Nt.Syntax.Structures
-open Nt.Syntax.LLParsing.LL1Parser
+open Nt.Syntax.LLAnalysing.SyntaxAnalyser
 open Nt.Syntax.LLAnalysing.LL1AnalyseSet
 open Nt.Syntax.LLAnalysing.Utils
 
 // Exceptions handled by the analyser
-exception public SyntaxException of ParsedToken
 exception public UnexpectedEndOfFileException
 
 // Exceptions the analyser can trigger
-type internal AmbiguousException (token: ParsedToken, rules: EnrichedRule list) =
+type private AmbiguousException (token: ParsedToken, rules: EnrichedRule list) =
     inherit System.Exception(
         let rec get_rules_string (left: EnrichedRule list) =
             match left with
@@ -36,21 +33,14 @@ type internal AmbiguousException (token: ParsedToken, rules: EnrichedRule list) 
     member _.Token = token
     member _.Rules = rules
 
-exception public RuleNotFoundException of symbol:ISymbol
+exception public RuleNotFoundException of symbol:SyntaxSymbol
 exception public UnknownSymbolType of token:GrammarToken
 
-/// Context used during the analysis process
-type private AnalyserContext = {
-    Terminals: ISymbol list
-    NonTerminals: ISymbol list
-    EOF: ISymbol
-    Rules: EnrichedRule list
-    Regexs: EnrichedRegex list
-    Parsed : ParsedToken list
-    ErrorCheckpoint : SyntaxSymbol list
-    mutable CurrentIndex : int
-    mutable SyntaxError: bool
-    mutable SyntaxExceptionsList : SyntaxException list
+/// Context and other types used during the analysis process
+type SyntaxNode = {
+    Type: GrammarTokenType
+    Symbol: SyntaxSymbol
+    Children: SyntaxNode list
 }
 
 /// Final status of the end of file analysis
@@ -60,47 +50,47 @@ type public EndOfFileStatus =
 
 /// Result of the analysis process
 type public AnalyseResult = {
+    Nodes: SyntaxNode list
     SyntaxExceptions: SyntaxException list
     EndOfFileStatus: EndOfFileStatus
 }
 
 /// Check if a grammar token is a checkpoint
-let private is_check_point (context: AnalyserContext) (token: GrammarToken) =
+let private is_check_point (context: AnalyserContextType) (token: GrammarToken) =
     context.ErrorCheckpoint 
     |> List.contains (token.Symbol :?> SyntaxSymbol)
 
 /// Check if the current parsed token is a checkpoint
-let private is_current_check_point (context: AnalyserContext) =
+let private is_current_check_point (context: AnalyserContextType) =
     let symbol = context.Parsed[context.CurrentIndex].Symbol
     context.ErrorCheckpoint 
     |> List.contains (symbol :?> SyntaxSymbol)
 
 /// Move to the next parsed token
-let private read (context: AnalyserContext) =
-    context.CurrentIndex <- context.CurrentIndex + 1
-    match context.CurrentIndex >= context.Parsed.Length with
-    | true -> raise UnexpectedEndOfFileException
-    | false -> context
+let private read (context: AnalyserContextType) =
+    match context.CurrentIndex < context.Parsed.Length with
+    | false -> raise UnexpectedEndOfFileException
+    | true -> context |> AnalyserContext.increase_current_index
 
 /// Move to the next checkpoint in the parsed tokens
-let rec private next_check_point(context: AnalyserContext) =
+let rec private next_check_point(context: AnalyserContextType) =
     match context |> is_current_check_point with
     | true -> context
     | false -> context |> read |> next_check_point
 
 /// Handle a syntax exception by recording it and moving to the next checkpoint
-let private handle_syntax_exception (ex: SyntaxException) (context: AnalyserContext) =
-    context.SyntaxExceptionsList <- context.SyntaxExceptionsList@[ex]
-    context.SyntaxError <- true
-    context |> next_check_point
+let private handle_syntax_exception (ex: SyntaxException) (context: AnalyserContextType) =
+    context 
+    |> AnalyserContext.set_syntax_error true 
+    |> AnalyserContext.add_syntax_exception ex 
+    |> next_check_point
 
 /// Reset the syntax exception flag in the context
-let private reset_syntax_exception (context : AnalyserContext) =
-    context.SyntaxError <- false
-    context
+let private reset_syntax_exception (context : AnalyserContextType) =
+    context |> AnalyserContext.set_syntax_error false
 
 /// Handle a terminal token in the parsing process
-let rec private handle_terminal (term: Terminal) (context: AnalyserContext) =
+let rec private handle_terminal (term: Terminal) (context: AnalyserContextType) =
     let parsed = context.Parsed[context.CurrentIndex]
     if context.SyntaxError
     then
@@ -120,7 +110,7 @@ let rec private handle_terminal (term: Terminal) (context: AnalyserContext) =
         | :? SyntaxException as ex -> context |> handle_syntax_exception ex
 
 /// Handle a regular expression token in the parsing process
-let private handle_regex (symbol: ISymbol) (context: AnalyserContext) =
+let private handle_regex (symbol: SyntaxSymbol) (context: AnalyserContextType) =
     let parsed = context.Parsed[context.CurrentIndex]
     if context.SyntaxError
     then 
@@ -139,7 +129,7 @@ let private handle_regex (symbol: ISymbol) (context: AnalyserContext) =
         | :? SyntaxException as ex -> context |> handle_syntax_exception ex
      
 /// Handle a sequence of grammar tokens in the parsing process
-let rec private handle_sequence (sequence: GrammarToken list) (context: AnalyserContext) =
+let rec private handle_sequence (sequence: GrammarToken list) (context: AnalyserContextType) =
     match sequence with
     | [] -> context
     | (:? Terminal as term)::tail -> 
@@ -148,13 +138,13 @@ let rec private handle_sequence (sequence: GrammarToken list) (context: Analyser
         |> handle_sequence tail
     | (:? NonTerminal as nonterm)::tail ->
         context
-        |> handle_non_terminal nonterm.Symbol
+        |> handle_non_terminal (nonterm.Symbol :?> SyntaxSymbol)
         |> handle_sequence tail
     | symbol::_ -> raise (UnknownSymbolType symbol)
 
 /// Handle a non-terminal token in the parsing process
-and private handle_non_terminal (symbol :ISymbol) (context : AnalyserContext) =
-    let is_terminal (s: ISymbol) (terminals: ISymbol list) =
+and private handle_non_terminal (symbol :SyntaxSymbol) (context : AnalyserContextType) =
+    let is_terminal (s: SyntaxSymbol) (terminals: SyntaxSymbol list) =
         terminals
         |> List.map (fun t -> t.Name)
         |> List.contains s.Name
@@ -162,7 +152,7 @@ and private handle_non_terminal (symbol :ISymbol) (context : AnalyserContext) =
     let parsed = context.Parsed[context.CurrentIndex]
     if context.Rules |> List.exists (fun r -> r.Token.Symbol = symbol) then
         // Handles the case where a rule exists
-        if  is_terminal parsed.Symbol context.Terminals = false
+        if  is_terminal (parsed.Symbol :?> SyntaxSymbol) context.Terminals = false
         then
             let rule = context.Rules |> List.find(fun r -> r.Token.Symbol = symbol)
             context |> handle_sequence rule.Derivation
@@ -210,6 +200,7 @@ let internal analyse_from_analyse_set (analyseSet: AnalyseSet) (parserResult: Pa
     | :? UnexpectedEndOfFileException -> endOfFileStatus <- EndOfFileStatus.Failed
 
     {
+        Nodes = []
         SyntaxExceptions = context.SyntaxExceptionsList
         EndOfFileStatus = endOfFileStatus
     }

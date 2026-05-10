@@ -28,9 +28,8 @@ type SyntaxSymbol(name: string) =
             else
                 match obj with
                 | :? SyntaxSymbol as o ->
-                    let osymbol = o :> ISymbol
-                    if name = osymbol.Name then 0 
-                    else compare_strings name osymbol.Name
+                    if name = o.Name then 0 
+                    else compare_strings name o.Name
                 | _ -> invalidArg "obj" "Object is not a HashSymbol"
 
     override _.Equals(obj: obj) =
@@ -40,7 +39,7 @@ type SyntaxSymbol(name: string) =
     override _.GetHashCode() = hash name
     override _.ToString() = name
 
-    member this.Type = "SyntaxSymbol"
+    member this.Name = name
 
 type SyntaxSymbolFactory() =
     interface ISymbolFactory with

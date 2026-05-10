@@ -20,10 +20,10 @@ type internal EnrichedRegex = {
 
 /// Structure containing the lookahead set of a grammar
 type internal AnalyseSet = {
-    Axiom: ISymbol
-    EOF: ISymbol
-    Terminals: ISymbol list
-    NonTerminals: ISymbol list
+    Axiom: SyntaxSymbol
+    EOF: SyntaxSymbol
+    Terminals: SyntaxSymbol list
+    NonTerminals: SyntaxSymbol list
     Checkpoints: SyntaxSymbol list
     Rules: EnrichedRule list
     RegEx: EnrichedRegex list
@@ -83,12 +83,12 @@ let internal get_lookahead_set (g: Grammar) (checkpoints: System.Collections.Gen
     let empty_generators = g |> EmptyAnalyser.analyse
     let firsts = (g, empty_generators) ||> FirstsAnalyser.analyse
     let follows = (g, empty_generators, firsts) |||> FollowsAnalyser.analyse
-    let eof = g.Terminals.Get("EOF");
+    let eof = g.Terminals.Get("EOF") :?> SyntaxSymbol;
     {
-        Axiom = g.Axiom.Symbol
+        Axiom = SyntaxSymbol(g.Axiom.Symbol.Name)
         EOF = eof
-        Terminals = g.Terminals.GetSymbols() |> List.ofSeq
-        NonTerminals = g.NonTerminals.GetSymbols() |> List.ofSeq
+        Terminals = g.Terminals.GetSymbols() |> List.ofSeq |> List.map(fun s -> SyntaxSymbol(s.Name))
+        NonTerminals = g.NonTerminals.GetSymbols() |> List.ofSeq |> List.map(fun s -> SyntaxSymbol(s.Name))
         Checkpoints = checkpoints |> List.ofSeq |> List.map (fun name -> SyntaxSymbol(sprintf "%c" name))
         Rules = g.Rules |> List.ofSeq |> get_all_enriched_rules empty_generators firsts follows;
         RegEx = g.RegularExpressions |> List.ofSeq |> get_all_enriched_regexs

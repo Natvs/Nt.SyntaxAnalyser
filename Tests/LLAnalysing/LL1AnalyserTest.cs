@@ -1,32 +1,17 @@
 ﻿using Nt.Syntax;
 using Nt.Syntax.LLAnalysing;
-using Nt.Syntax.Structures;
-using Nt.Syntax.LLParsing;
-using Nt.Parser;
-using Nt.Parser.Symbols;
-using Nt.Parser.Structures;
-using static Nt.Syntax.LLAnalysing.Utils;
+
 
 namespace Nt.Tests.Syntax.LLAnalysing
 {
-    record AnalyseResultWrapper(Grammar Grammar, ParserResult ParserResult, LL1Analyser.AnalyseResult AnalyseResult) { }
-
     public class LL1AnalyserTest : SetupFixture
     {
-        private static AnalyseResultWrapper AnalyseString(string filename, string value)
+        private static LL1Analyser.AnalyseResult AnalyseString(string filename, string value)
         {
-            var syntaxparser = new SyntaxParser();
-            var grammar = syntaxparser.ParseFile(filename);
+            var reader = SourceReader.CreateFromFile(filename, ['\n', ' '], [";", "="], [';']);
+            var analyseResult = reader.AnalyseString(value);
 
-            var factory = new SyntaxSymbolFactory();
-            var parser = new SymbolsParser(factory, ['\n', ' '], [";", "="]);
-            var parserResult = parser.Parse(value);
-            LL1Parser.Parse(grammar);
-
-            var analyseSet = LL1AnalyseSet.Get(grammar, new SymbolsList(factory, [";"]));
-            var analyseResult = LL1Analyser.Analyse(analyseSet, parserResult);
-
-            return new AnalyseResultWrapper(grammar, parserResult, analyseResult);
+            return analyseResult;
         }
 
         private static void AssertSyntaxError(LL1Analyser.AnalyseResult result, List<string> expected)
@@ -51,8 +36,8 @@ namespace Nt.Tests.Syntax.LLAnalysing
         {
             var result = AnalyseString("../../../Resources/Analyse/grammar_1.txt", "a");
 
-            Assert.Empty(result.AnalyseResult.SyntaxExceptions);
-            Assert.Equal(LL1Analyser.EndOfFileStatus.Valid, result.AnalyseResult.EndOfFileStatus);
+            Assert.Empty(result.SyntaxExceptions);
+            Assert.Equal(LL1Analyser.EndOfFileStatus.Valid, result.EndOfFileStatus);
         }
 
         [Fact]
@@ -60,7 +45,7 @@ namespace Nt.Tests.Syntax.LLAnalysing
         {
             var result = AnalyseString("../../../Resources/Analyse/grammar_1.txt", "b");
 
-            AssertSyntaxError(result.AnalyseResult, ["b"]);
+            AssertSyntaxError(result, ["b"]);
         }
 
         [Fact]
@@ -68,7 +53,7 @@ namespace Nt.Tests.Syntax.LLAnalysing
         {
             var result = AnalyseString("../../../Resources/Analyse/grammar_2.txt", "var a = 1;");
 
-            AssertValidResult(result.AnalyseResult);
+            AssertValidResult(result);
         }
 
         [Fact]
@@ -76,7 +61,7 @@ namespace Nt.Tests.Syntax.LLAnalysing
         {
             var result = AnalyseString("../../../Resources/Analyse/grammar_2.txt", "var d = 1;");
 
-            AssertSyntaxError(result.AnalyseResult, ["d"]);
+            AssertSyntaxError(result, ["d"]);
         }
 
         [Fact]
@@ -84,7 +69,7 @@ namespace Nt.Tests.Syntax.LLAnalysing
         {
             var analyseResult = AnalyseString("../../../Resources/Analyse/grammar_3.txt", "var d = 123;");
 
-            AssertValidResult(analyseResult.AnalyseResult);
+            AssertValidResult(analyseResult);
         }
 
         [Fact]
@@ -92,7 +77,7 @@ namespace Nt.Tests.Syntax.LLAnalysing
         {
             var result = AnalyseString("../../../Resources/Analyse/grammar_3.txt", "var d% = 123;");
 
-            AssertSyntaxError(result.AnalyseResult, ["d%"]);
+            AssertSyntaxError(result, ["d%"]);
         }
 
         [Fact]
@@ -100,7 +85,7 @@ namespace Nt.Tests.Syntax.LLAnalysing
         {
             var result = AnalyseString("../../../Resources/Analyse/grammar_3.txt", "var d = 12_3;");
 
-            AssertSyntaxError(result.AnalyseResult, ["12_3"]);
+            AssertSyntaxError(result, ["12_3"]);
         }
 
         [Fact]
@@ -108,8 +93,8 @@ namespace Nt.Tests.Syntax.LLAnalysing
         {
             var result = AnalyseString("../../../Resources/Analyse/grammar_4.txt", "var d = e;");
 
-            Assert.Empty(result.AnalyseResult.SyntaxExceptions);
-            Assert.Equal(LL1Analyser.EndOfFileStatus.Valid, result.AnalyseResult.EndOfFileStatus);
+            Assert.Empty(result.SyntaxExceptions);
+            Assert.Equal(LL1Analyser.EndOfFileStatus.Valid, result.EndOfFileStatus);
         }
 
         [Fact]
@@ -117,18 +102,18 @@ namespace Nt.Tests.Syntax.LLAnalysing
         {
             var result = AnalyseString("../../../Resources/Analyse/grammar_4.txt", "var d = 42;");
 
-            Assert.Empty(result.AnalyseResult.SyntaxExceptions);
-            Assert.Equal(LL1Analyser.EndOfFileStatus.Valid, result.AnalyseResult.EndOfFileStatus);
+            Assert.Empty(result.SyntaxExceptions);
+            Assert.Equal(LL1Analyser.EndOfFileStatus.Valid, result.EndOfFileStatus);
         }
 
         [Fact]
         public void LL1Analyser_WithRegex_test6()
         {
-            var result = AnalyseString("../../../Resources/Analyse/grammar_4.txt", "var d = $;");
+            var result = AnalyseString("../../../Resources/Analyse/grammar_4.txt", "var d = #;");
 
-            AssertSyntaxError(result.AnalyseResult, ["$"]);
+            AssertSyntaxError(result, ["#"]);
 
-            Assert.Equal(LL1Analyser.EndOfFileStatus.Valid, result.AnalyseResult.EndOfFileStatus);
+            Assert.Equal(LL1Analyser.EndOfFileStatus.Valid, result.EndOfFileStatus);
         }
     }
 }

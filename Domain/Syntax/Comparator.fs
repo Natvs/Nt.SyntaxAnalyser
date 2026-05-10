@@ -49,20 +49,20 @@ let rec public compare_regexs (e1: RegularExpression) (e2: RegularExpression) =
         | _, ')'::tail -> get_next (current@[')']) tail (depth - 1)
         | _, c::tail -> get_next (current@[c]) tail depth
 
-    let rec split_regex (pattern: char list) (depth: int) =
+    let rec split_regex (pattern: char list) =
         let sub_pattern, left = get_next [] pattern 0
         match left with
         | [] -> [sub_pattern]
-        | _ -> sub_pattern::(split_regex left depth)
+        | _ -> sub_pattern::(split_regex left)
 
     let rec compare_sub_patterns (p1: char list list) (p2: char list list) =
         match p1, p2 with
         | [], [] -> true
-        | a::ta, b::tb when (a = b) -> compare_sub_patterns ta tb
+        | a::ta, l when (l |> List.contains a) -> compare_sub_patterns ta (l |> List.except [a])
         | _ -> false
 
-    let sub_patterns_1 = split_regex (e1.Pattern.ToCharArray() |> List.ofArray) 0
-    let sub_patterns_2 = split_regex (e2.Pattern.ToCharArray() |> List.ofArray) 0
+    let sub_patterns_1 = split_regex (e1.Pattern.ToCharArray() |> List.ofArray)
+    let sub_patterns_2 = split_regex (e2.Pattern.ToCharArray() |> List.ofArray)
     compare_grammar_token e1.Token e2.Token && compare_sub_patterns sub_patterns_1 sub_patterns_2
     
 [<CompiledName("CompareRegExs")>]

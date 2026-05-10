@@ -28,10 +28,13 @@ Here are the detailed steps:
 	- `checkpoints` is a list of symbols to reach in case of errors, so that the analysing can continue.
 2. Analysing the source code: here the method `AnalyseFile` is used, but you can also use `AnalyseString`.
 
-
-
-
 You may need to write your own grammar file. If so, please refer to the [grammar file syntax](https://github.com/Natvs/Nt.SyntaxParser/blob/master/Doc/Grammar.md) documentation.
+
+In case you need to intercept the grammar once parsed to LL1, the `LL1Parser` module from `Nt.Syntax.LLParsing` has some methods for it:
+- `LL1Parser.ParseFile(filename string)` returns a grammar parsed to LL1 from a file.
+- `LL1Parser.ParseString(content string)` returns a grammar parsed to LL1 from a string.
+
+It is even possible to create a grammar file from scratch or apply modifications to a grammar before making it LL1. To do so, please refer to the [documentation of the syntax parser project](https://github.com/Natvs/Nt.SyntaxParser/blob/master/README.md).
 
 ## Analyse result
 The `Analyse` method returns an `AnalyseResult` structure that contains datas about the analysis, including the list of errors encountered during the analysis.

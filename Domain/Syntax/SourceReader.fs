@@ -2,8 +2,8 @@ namespace Nt.Syntax
 
 open System.IO
 
-open Nt.Syntax.Structures;
 open Nt.Parser
+open Nt.Syntax.Structures;
 open Nt.Syntax.LLAnalysing.LL1Analyser
 open Nt.Syntax.LLAnalysing.LL1AnalyseSet
 open Nt.Syntax.LLParsing.LL1Parser;

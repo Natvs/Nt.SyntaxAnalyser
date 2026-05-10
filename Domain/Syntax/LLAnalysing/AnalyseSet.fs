@@ -1,37 +1,36 @@
 ﻿module Nt.Syntax.LLAnalysing.LL1AnalyseSet
 
-open Nt.Parser.Structures
 open Nt.Parser.Symbols
 open Nt.Syntax.Structures
 open Nt.Syntax.LLAnalysing
 open Nt.Syntax.LLAnalysing.Utils
 
 /// Structure containing a grammar rule enriched with directive symbols
-type public EnrichedRule = {
+type internal EnrichedRule = {
     Token : NonTerminal
     Derivation : GrammarToken list
     DirectiveSymbols : Set<SyntaxSymbol>
 }
 
 /// Structure containing a regex pattern enriched with start and end anchors
-type public EnrichedRegex = {
+type internal EnrichedRegex = {
     Token : NonTerminal
     Pattern : string
 }
 
 /// Structure containing the lookahead set of a grammar
-type public AnalyseSet = {
+type internal AnalyseSet = {
     Axiom: ISymbol
     EOF: ISymbol
     Terminals: ISymbol list
     NonTerminals: ISymbol list
-    Checkpoints: ISymbol list
+    Checkpoints: SyntaxSymbol list
     Rules: EnrichedRule list
     RegEx: EnrichedRegex list
 }
 
 /// Get a structure containing rule information enriched with directive symbols
-let get_enriched_rule (empty_generators: ISymbol list) (firsts: Map<SyntaxSymbol, Set<SyntaxSymbol>>) (follows: Map<SyntaxSymbol, Set<SyntaxSymbol>>) (rule: Rule) =
+let private get_enriched_rule (empty_generators: ISymbol list) (firsts: Map<SyntaxSymbol, Set<SyntaxSymbol>>) (follows: Map<SyntaxSymbol, Set<SyntaxSymbol>>) (rule: Rule) =
     if (empty_generators |> List.contains rule.Token.Symbol) 
         then 
             let token_follows = 
@@ -51,7 +50,7 @@ let get_enriched_rule (empty_generators: ISymbol list) (firsts: Map<SyntaxSymbol
             { Token = rule.Token; Derivation = rule.Derivation |> List.ofSeq; DirectiveSymbols = directive_symbols }
 
 /// Get a pattern enriched with start and end anchors
-let rec get_sub_enriched_regex (pattern: char list) (depth: int) =
+let rec private get_sub_enriched_regex (pattern: char list) (depth: int) =
     match depth, pattern with
     | _, [] -> []
     | 0, '|'::tail -> '$'::'|'::'^'::(get_sub_enriched_regex tail depth)
@@ -60,7 +59,7 @@ let rec get_sub_enriched_regex (pattern: char list) (depth: int) =
     | _, c::tail -> c::(get_sub_enriched_regex tail depth) 
 
 /// Get a regex structure enriched with start and end anchors
-let get_enriched_regex (regex: RegularExpression) =
+let private get_enriched_regex (regex: RegularExpression) =
     let new_pattern =
         get_sub_enriched_regex (regex.Pattern |> List.ofSeq) 0
         |> List.toArray
@@ -80,8 +79,7 @@ let rec private get_all_enriched_regexs (regexs: RegularExpression list) =
     | rg::tail -> (rg |> get_enriched_regex)::(tail |> get_all_enriched_regexs)
 
 /// Public function to get the lookahead set of a grammar
-[<CompiledName("Get")>]
-let public get_lookahead_set (g: Grammar) (checkpoints: System.Collections.Generic.List<char>) =
+let internal get_lookahead_set (g: Grammar) (checkpoints: System.Collections.Generic.List<char>) =
     let empty_generators = g |> EmptyAnalyser.analyse
     let firsts = (g, empty_generators) ||> FirstsAnalyser.analyse
     let follows = (g, empty_generators, firsts) |||> FollowsAnalyser.analyse
@@ -91,7 +89,7 @@ let public get_lookahead_set (g: Grammar) (checkpoints: System.Collections.Gener
         EOF = eof
         Terminals = g.Terminals.GetSymbols() |> List.ofSeq
         NonTerminals = g.NonTerminals.GetSymbols() |> List.ofSeq
-        Checkpoints = checkpoints |> List.ofSeq |> List.map (fun name -> Symbol(sprintf "%c" name))
+        Checkpoints = checkpoints |> List.ofSeq |> List.map (fun name -> SyntaxSymbol(sprintf "%c" name))
         Rules = g.Rules |> List.ofSeq |> get_all_enriched_rules empty_generators firsts follows;
         RegEx = g.RegularExpressions |> List.ofSeq |> get_all_enriched_regexs
     }

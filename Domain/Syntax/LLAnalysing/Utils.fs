@@ -40,6 +40,8 @@ type SyntaxSymbol(name: string) =
     override _.GetHashCode() = hash name
     override _.ToString() = name
 
+    member this.Type = "SyntaxSymbol"
+
 type SyntaxSymbolFactory() =
     interface ISymbolFactory with
         member _.Create(name: string) = SyntaxSymbol(name)

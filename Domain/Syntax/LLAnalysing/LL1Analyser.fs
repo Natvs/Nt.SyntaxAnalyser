@@ -16,7 +16,7 @@ exception public SyntaxException of ParsedToken
 exception public UnexpectedEndOfFileException
 
 // Exceptions the analyser can trigger
-type AmbiguousException (token: ParsedToken, rules: EnrichedRule list) =
+type internal AmbiguousException (token: ParsedToken, rules: EnrichedRule list) =
     inherit System.Exception(
         let rec get_rules_string (left: EnrichedRule list) =
             match left with
@@ -47,7 +47,7 @@ type private AnalyserContext = {
     Rules: EnrichedRule list
     Regexs: EnrichedRegex list
     Parsed : ParsedToken list
-    ErrorCheckpoint : ISymbol list
+    ErrorCheckpoint : SyntaxSymbol list
     mutable CurrentIndex : int
     mutable SyntaxError: bool
     mutable SyntaxExceptionsList : SyntaxException list
@@ -64,16 +64,16 @@ type public AnalyseResult = {
     EndOfFileStatus: EndOfFileStatus
 }
 
+/// Check if a grammar token is a checkpoint
+let private is_check_point (context: AnalyserContext) (token: GrammarToken) =
+    context.ErrorCheckpoint 
+    |> List.contains (token.Symbol :?> SyntaxSymbol)
+
 /// Check if the current parsed token is a checkpoint
 let private is_current_check_point (context: AnalyserContext) =
     let symbol = context.Parsed[context.CurrentIndex].Symbol
     context.ErrorCheckpoint 
-    |> List.contains symbol
-
-/// Check if a grammar token is a checkpoint
-let private is_check_point (context: AnalyserContext) (token: GrammarToken) =
-    context.ErrorCheckpoint 
-    |> List.contains token.Symbol
+    |> List.contains (symbol :?> SyntaxSymbol)
 
 /// Move to the next parsed token
 let private read (context: AnalyserContext) =
@@ -187,8 +187,7 @@ and private handle_non_terminal (symbol :ISymbol) (context : AnalyserContext) =
         raise (RuleNotFoundException symbol)
 
 /// Analyse a parser result from an analyse set
-[<CompiledName("Analyse")>]
-let public analyse_from_analyse_set (analyseSet: AnalyseSet) (parserResult: ParserResult) =
+let internal analyse_from_analyse_set (analyseSet: AnalyseSet) (parserResult: ParserResult) =
     let context = { 
         Terminals = analyseSet.Terminals |> List.ofSeq
         NonTerminals = analyseSet.NonTerminals |> List.ofSeq
@@ -214,23 +213,3 @@ let public analyse_from_analyse_set (analyseSet: AnalyseSet) (parserResult: Pars
         SyntaxExceptions = context.SyntaxExceptionsList
         EndOfFileStatus = endOfFileStatus
     }
-
-/// Analyse a parser result from a grammar.
-[<CompiledName("Analyse")>]
-let public analyse_from_grammar (g: Grammar) (parserResult: ParserResult) (checkpoints: System.Collections.Generic.List<char>) =
-    let analyse_set = get_lookahead_set g checkpoints
-    analyse_from_analyse_set analyse_set parserResult
-
-/// Read a string and parse it to a grammar
-[<CompiledName("ParseString")>]
-let public parse_grammar_from_string (input: string) =
-    let parser = Nt.Syntax.SyntaxParser()
-    parser.ParseString(input)
-    |> parse_to_LL1
-
-/// Read a file and parse the content to a grammar
-[<CompiledName("ParseFile")>]
-let public parse_grammar_from_file (filename: string) =
-    let parser = Nt.Syntax.SyntaxParser()
-    parser.ParseFile(filename)
-    |> parse_to_LL1

@@ -5,7 +5,7 @@ namespace Nt.Tests.Syntax.LLAnalysing
 {
     public class EmptyAnalyserTest : SetupFixture
     {
-        private List<string> GetEmptyGenerators(string filename)
+        private static List<string> GetEmptyGenerators(string filename)
         {
             var parser = new SyntaxParser();
             var grammar = parser.ParseFile(filename);

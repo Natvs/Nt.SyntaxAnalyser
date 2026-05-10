@@ -39,3 +39,16 @@ let public parse_to_LL1(g: Grammar): Grammar =
     |> replace_unique_defined_non_terminals
     |> eliminate_unused_items
 
+/// Read a string and parse it to a grammar
+[<CompiledName("ParseString")>]
+let public parse_grammar_from_string (input: string) =
+    let parser = Nt.Syntax.SyntaxParser()
+    parser.ParseString(input)
+    |> parse_to_LL1
+
+/// Read a file and parse the content to a grammar
+[<CompiledName("ParseFile")>]
+let public parse_grammar_from_file (filename: string) =
+    let parser = Nt.Syntax.SyntaxParser()
+    parser.ParseFile(filename)
+    |> parse_to_LL1

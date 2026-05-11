@@ -59,7 +59,7 @@ namespace Nt.Syntax.Actions
             foreach (var syntaxException in analyseResult.SyntaxExceptions)
             {
                 error = true;
-                Console.WriteLine($"Syntax error at line {syntaxException.Data0.Line}: unexpected symbol {syntaxException.Data0.Symbol.Name}.");
+                Console.WriteLine($"Syntax error at line {syntaxException.Parsed}: unexpected symbol {syntaxException.Parsed.Symbol.Name}.");
             }
             if (analyseResult.EndOfFileStatus == LL1Analyser.EndOfFileStatus.Failed)
             {

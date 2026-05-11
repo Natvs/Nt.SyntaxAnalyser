@@ -19,7 +19,7 @@ namespace Nt.Tests.Syntax.LLAnalysing
             Assert.Equal(expected.Count, result.SyntaxExceptions.Length);
             foreach (var expected_symbol in expected)
             {
-                var exception = result.SyntaxExceptions.FirstOrDefault(e => e.Data0.Symbol.Name == expected_symbol);
+                var exception = result.SyntaxExceptions.FirstOrDefault(e => e.Parsed.Symbol.Name == expected_symbol);
                 Assert.NotNull(exception);
             }
         }

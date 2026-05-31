@@ -1,19 +1,9 @@
 namespace Nt.Syntax.LLAnalysing.SyntaxAnalyser
 
 open Nt.Parser.Structures
-open Nt.Syntax.Structures
+open Nt.Syntax.LLAnalysing
 open Nt.Syntax.LLAnalysing.Utils
 open Nt.Syntax.LLAnalysing.LL1AnalyseSet
-
-type SyntaxNodeType =
-    | Node
-    | Terminal
-
-type SyntaxNode = {
-    Type: SyntaxNodeType
-    Symbol: SyntaxSymbol
-    Children: SyntaxNode list
-}
 
 type SyntaxExceptionInfo = {
     Parsed: ParsedToken
@@ -27,7 +17,7 @@ type internal AnalyserContextType = {
     Regexs: EnrichedRegex list
     Parsed : ParsedToken list
     ErrorCheckpoint : SyntaxSymbol list
-    Node: SyntaxNode
+    Node: Option<SyntaxNode>
     CurrentIndex : int
     SyntaxError: bool
     SyntaxExceptionsList : SyntaxExceptionInfo list
@@ -82,6 +72,8 @@ module AnalyserContext =
             SyntaxExceptionsList = context.SyntaxExceptionsList@[{Parsed = ex.Data0}]
         }
 
+    
+
     let internal add_child_node (node: SyntaxNode) (context: AnalyserContextType) =
         {
             Terminals = context.Terminals
@@ -91,18 +83,18 @@ module AnalyserContext =
             Regexs = context.Regexs
             Parsed = context.Parsed
             ErrorCheckpoint = context.ErrorCheckpoint
-            Node = 
+            Node = Some(
                 {
-                    Type = context.Node.Type
-                    Symbol = context.Node.Symbol
-                    Children = context.Node.Children@[node]
-                }
+                    Type = context.Node.Value.Type
+                    Symbol = context.Node.Value.Symbol
+                    Children = context.Node.Value.Children@[node]
+                })
             CurrentIndex = context.CurrentIndex
             SyntaxError = context.SyntaxError
             SyntaxExceptionsList = context.SyntaxExceptionsList
         }
 
-    let internal empty_node (symbol: SyntaxSymbol) (context: AnalyserContextType) =
+    let internal set_emtpy_node (symbol: SyntaxSymbol) (context: AnalyserContextType) =
         {
             Terminals = context.Terminals
             NonTerminals = context.NonTerminals
@@ -111,12 +103,12 @@ module AnalyserContext =
             Regexs = context.Regexs
             Parsed = context.Parsed
             ErrorCheckpoint = context.ErrorCheckpoint
-            Node = 
+            Node = Some(
                 { 
                     Type = SyntaxNodeType.Node
                     Symbol = symbol
-                    Children = context.Node::[] 
-                }
+                    Children = [] 
+                })
             CurrentIndex = context.CurrentIndex
             SyntaxError = context.SyntaxError
             SyntaxExceptionsList = context.SyntaxExceptionsList
@@ -131,10 +123,9 @@ module AnalyserContext =
             Regexs = context.Regexs
             Parsed = context.Parsed
             ErrorCheckpoint = context.ErrorCheckpoint
-            Node = node;
+            Node = Some(node);
             CurrentIndex = context.CurrentIndex
             SyntaxError = context.SyntaxError
             SyntaxExceptionsList = context.SyntaxExceptionsList
         }
-        |> add_child_node context.Node
-
+        |> add_child_node context.Node.Value

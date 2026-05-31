@@ -176,10 +176,14 @@ and private handle_non_terminal (symbol :SyntaxSymbol) (context : AnalyserContex
             elif rules.Length = 1 then
                 let rule = rules.Head
                 
-                context
-                |> AnalyserContext.empty_node (rule.Token.Symbol :?> SyntaxSymbol)
-                |> handle_sequence rule.Derivation
-                |> AnalyserContext.as_child_of context.Node
+                let new_context = 
+                    context
+                    |> AnalyserContext.set_emtpy_node (rule.Token.Symbol :?> SyntaxSymbol)
+                    |> handle_sequence rule.Derivation
+
+                if context.Node.IsSome
+                    then new_context |> AnalyserContext.as_child_of context.Node.Value
+                    else new_context
             else
                 raise (AmbiguousException (parsed, rules))
     elif context.Regexs |> List.exists (fun rg -> rg.Token.Symbol = symbol) then
@@ -198,12 +202,7 @@ let internal analyse_from_analyse_set (analyseSet: AnalyseSet) (parserResult: Pa
         Regexs = analyseSet.RegEx |> List.ofSeq
         Parsed = (parserResult.GetParsed() |> List.ofSeq)@[new ParsedToken(analyseSet.EOF, 0)]
         ErrorCheckpoint = analyseSet.Checkpoints |> List.ofSeq
-        Node = 
-            {
-                Type = SyntaxNodeType.Node
-                Symbol = analyseSet.Axiom
-                Children = []
-            }
+        Node = None
         CurrentIndex = 0
         SyntaxError = false
         SyntaxExceptionsList = []
@@ -215,14 +214,14 @@ let internal analyse_from_analyse_set (analyseSet: AnalyseSet) (parserResult: Pa
             |> handle_sequence ( new NonTerminal(analyseSet.Axiom, -1)::new Terminal(analyseSet.EOF, -1)::[] )
 
         {
-            Node = analysed_context.Node
+            Node = analysed_context.Node.Value
             SyntaxExceptions = analysed_context.SyntaxExceptionsList
             EndOfFileStatus = EndOfFileStatus.Valid
         }
     with
     | :? UnexpectedEndOfFileException as ex -> 
         {
-            Node = ex.Data0.Node
+            Node = ex.Data0.Node.Value
             SyntaxExceptions = ex.Data0.SyntaxExceptionsList
             EndOfFileStatus = EndOfFileStatus.Failed
         }

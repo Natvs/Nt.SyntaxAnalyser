@@ -78,7 +78,9 @@ let get_used_symbols (selective: GrammarToken -> bool) (g: Grammar) =
                     |> get_used_pattern_symbols
                 used@(tail |> get_used_rules_symbols)
 
-    g.Axiom.Symbol::(g.Rules |> List.ofSeq |> get_used_rules_symbols) |> List.distinct    
+    if not (g.Axiom = null)
+        then g.Axiom.Symbol::(g.Rules |> List.ofSeq |> get_used_rules_symbols) |> List.distinct  
+        else []
 
 /// Get the complementary set, meaning a list containing only the symbols that do not appear in the symbols list
 let get_complementary (universe: ISymbol list) (symbols: ISymbol list) =

@@ -17,7 +17,7 @@ namespace Nt.Syntax.Actions
             }
             try
             {
-                var reader = SourceReader.CreateFromGrammar(Context.Grammar, [' ', '\n'], ["{", "}", ";"], [';', '}']);
+                var reader = SourceReader.CreateFromGrammar(Context.Grammar, [' ', '\n', '\t'], ["{", "}", ":", ";"], [';', '}']);
 
                 bool continue_analysis = true;
                 while (continue_analysis)
@@ -69,6 +69,7 @@ namespace Nt.Syntax.Actions
             if (!error)
             {
                 Console.WriteLine("Content is valid");
+                Console.WriteLine(SyntaxTree.ExportAsTree(analyseResult.Node));
             }
         }
     }

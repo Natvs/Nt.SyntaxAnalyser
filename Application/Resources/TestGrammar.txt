@@ -1,11 +1,20 @@
 ﻿NON TERMINALS:
 	<axiom>,
-	<terrrain>,
+	<body>,
+	<statement>,
+	<terrain>,
 	<type>,
-	<size>;
+	<size>,
+	<label>;
 
 TERMINALS:
-	Terrain
+	:, {, };
+
+TERMINALS:
+	Terrain,
+	Type,
+	Size,
+	Label;
 
 TERMINALS:
 	mountain,
@@ -17,10 +26,19 @@ TERMINALS:
 	medium,
 	large;
 
-AXIOM: <axiom>
+S = <axiom\>
 
 RULES:
-	<axiom> -> <terrain> <axiom> | <terrain>
-	<terrain> -> Terrain <type> <size>
-	<type> -> mountain | plain | sea
-	<size> -> small | medium | large
+	<axiom\>		--> <terrain\> <axiom\> 
+					| ,
+	<terrain\>		--> Terrain { <body\> },
+	<body\>			--> <statement\> <body\>
+					| ,
+	<statement\>	--> Type: <type\>
+					|	Size: <size\>
+					|   Label: <label\>,
+	<type\>			--> mountain | plain | sea,
+	<size\>			--> small | medium | large;
+
+REGULAR EXPRESSIONS:
+	<label\>			= [a-z_-]*;

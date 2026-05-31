@@ -36,11 +36,15 @@ let private get_enriched_rule (empty_generators: ISymbol list) (firsts: Map<Synt
             let token_follows = 
                 follows.TryFind(rule.Token.Symbol :?> SyntaxSymbol)
                 |> Option.defaultValue Set.empty
-            let directive_symbols =
-                rule.Derivation 
-                |> List.ofSeq
-                |> get_sequence_firsts empty_generators firsts
-                |> Set.union token_follows
+            let directive_symbols = 
+                if is_sequence_empty_generator empty_generators (rule.Derivation |> List.ofSeq)
+                    then rule.Derivation 
+                            |> List.ofSeq
+                            |> get_sequence_firsts empty_generators firsts
+                            |> Set.union token_follows
+                    else rule.Derivation 
+                            |> List.ofSeq
+                            |> get_sequence_firsts empty_generators firsts
             { Token = rule.Token; Derivation = rule.Derivation |> List.ofSeq; DirectiveSymbols = directive_symbols }
         else 
             let directive_symbols =

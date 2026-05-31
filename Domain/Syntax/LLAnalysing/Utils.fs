@@ -111,5 +111,3 @@ let rec internal get_sequence_firsts (empty_generators: ISymbol list) (firsts: M
         match firsts.TryFind(token.Symbol :?> SyntaxSymbol) with
         | Some lst -> lst
         | None -> Set.empty
-
-

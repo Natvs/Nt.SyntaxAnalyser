@@ -1,5 +1,4 @@
 ﻿using Nt.Syntax.Automaton;
-using Nt.Syntax.LLParsing;
 using Nt.Syntax.Structures;
 
 namespace Nt.Syntax.Actions
@@ -64,12 +63,12 @@ namespace Nt.Syntax.Actions
             {
                 // If a file was selected, load the grammar from it
                 string filePath = files.ElementAt(new Index(answer - 1));
-                Context.Grammar = LoadFromPath(filePath);
+                Context.Reader = LoadFromPath(filePath);
             }
             else
             {
                 // If the "Select an other path" option was selected, request a path and load the grammar from it
-                Context.Grammar = LoadFromPath();
+                Context.Reader = LoadFromPath();
             }
         }
 
@@ -79,24 +78,15 @@ namespace Nt.Syntax.Actions
         /// <remarks>The method reads the entire contents of the file at the specified path and parses it as a grammar.</remarks>
         /// <param name="filePath">The path to the file containing the grammar definition to load. Cannot be null or empty.</param>
         /// <returns>A Grammar object representing the parsed grammar from the specified file.</returns>
-        private static Grammar LoadFromPath(string filePath)
+        private static SourceReader LoadFromPath(string filePath)
         {
-            var generator = new SyntaxParser();
-
-            // Generate grammar from file content
-            string fileContent = File.ReadAllText(filePath);
-            var grammar = generator.ParseString(fileContent);
-
-            // Display loaded grammar
-            Transition();
-            Console.WriteLine("Loaded grammar:\n" + grammar.ToString());
+            var reader = SourceReader.CreateFromFile(filePath, ['\n', ' ', '\t'], ["{", "}", ":", ";"], [';', '}']);
 
             // Display parsed grammar
-            LL1Parser.Parse(grammar);
             Transition();
-            Console.WriteLine("Parsed grammar:\n" + grammar.ToString());
+            Console.WriteLine("Parsed grammar:\n" + reader.GetGrammar().ToString());
 
-            return grammar;
+            return reader;
         }
 
         /// <summary>
@@ -105,15 +95,15 @@ namespace Nt.Syntax.Actions
         /// <remarks>The method reads input from the console to obtain the file path.</remarks>
         /// <returns>A <see cref="Grammar"/> Grammar loaded from the file at the specified path.</returns>
         /// <exception cref="FileNotFoundException">Thrown if the file specified by the user does not exist.</exception>
-        private static Grammar LoadFromPath()
+        private static SourceReader LoadFromPath()
         {
             // Request file path
             Console.WriteLine("Enter the full path to the grammar file:");
             string? customPath = Console.ReadLine();
             if (!File.Exists(customPath)) throw new FileNotFoundException($"The specified file { customPath } does not exist.");
 
-            var grammar = LoadFromPath(customPath);
-            return grammar;
+            var reader = LoadFromPath(customPath);
+            return reader;
         }
     }
 

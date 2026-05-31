@@ -1,6 +1,6 @@
-﻿N = {TEST}
+﻿N = {A}
 T = {a}
 
-S = TEST
+S = A
 
-R: TEST -> a ;
+R: A -> a ;

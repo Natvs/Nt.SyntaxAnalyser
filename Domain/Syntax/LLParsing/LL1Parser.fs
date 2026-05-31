@@ -42,6 +42,7 @@ let public parse_to_LL1(g: Grammar): Grammar =
 /// Read a string and parse it to a grammar
 [<CompiledName("ParseString")>]
 let public parse_grammar_from_string (input: string) =
+    Nt.Syntax.SyntaxParserConfig.GetInstance().SetSymbolFactory(Nt.Syntax.LLAnalysing.SyntaxSymbolFactory());
     let parser = Nt.Syntax.SyntaxParser()
     parser.ParseString(input)
     |> parse_to_LL1
@@ -49,6 +50,7 @@ let public parse_grammar_from_string (input: string) =
 /// Read a file and parse the content to a grammar
 [<CompiledName("ParseFile")>]
 let public parse_grammar_from_file (filename: string) =
+    Nt.Syntax.SyntaxParserConfig.GetInstance().SetSymbolFactory(Nt.Syntax.LLAnalysing.SyntaxSymbolFactory());
     let parser = Nt.Syntax.SyntaxParser()
     parser.ParseFile(filename)
     |> parse_to_LL1

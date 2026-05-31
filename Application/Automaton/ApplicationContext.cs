@@ -1,6 +1,5 @@
 ﻿using Nt.Automaton.Automatons;
 using Nt.Syntax.Actions;
-using Nt.Syntax.Structures;
 
 namespace Nt.Syntax.Automaton
 {
@@ -8,11 +7,10 @@ namespace Nt.Syntax.Automaton
     {
         public ApplicationContext()
         {
-            SyntaxParserConfig.GetInstance().SetSymbolFactory(new LLAnalysing.Utils.SyntaxSymbolFactory());
             Automaton.Push(Home.GetState(this), true);
         }
 
-        public Grammar? Grammar { get; set; } = null;
+        public SourceReader? Reader { get; set; } = null;
 
         public StackAutomaton<string> Automaton { get; private set; } = new StackAutomaton<string>().SetAutoPerformAction();
 

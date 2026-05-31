@@ -103,7 +103,7 @@ let public eliminate_recursivity (g: Grammar) =
     let nonTerminals = 
         g.NonTerminals.GetSymbols() 
         |> List.ofSeq
-        |> List.map(fun s -> s :?> Nt.Syntax.LLAnalysing.Utils.SyntaxSymbol)
+        |> List.map(fun s -> s :?> Nt.Syntax.LLAnalysing.SyntaxSymbol)
         |> Nt.Syntax.LLAnalysing.Utils.get_ordered_symbols
         |> List.map(fun s -> s :> ISymbol)
 

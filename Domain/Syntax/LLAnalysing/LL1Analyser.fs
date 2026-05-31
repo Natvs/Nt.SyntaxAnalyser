@@ -220,8 +220,20 @@ let internal analyse_from_analyse_set (analyseSet: AnalyseSet) (parserResult: Pa
         }
     with
     | :? UnexpectedEndOfFileException as ex -> 
-        {
-            Node = ex.Data0.Node.Value
-            SyntaxExceptions = ex.Data0.SyntaxExceptionsList
-            EndOfFileStatus = EndOfFileStatus.Failed
-        }
+        if ex.Data0.Node.IsSome
+            then
+            {
+                Node = ex.Data0.Node.Value
+                SyntaxExceptions = ex.Data0.SyntaxExceptionsList
+                EndOfFileStatus = EndOfFileStatus.Failed
+            }
+        else
+            {
+                Node = {
+                    Type = SyntaxNodeType.Terminal
+                    Symbol = analyseSet.Axiom
+                    Children = []
+                }
+                SyntaxExceptions = ex.Data0.SyntaxExceptionsList
+                EndOfFileStatus = EndOfFileStatus.Failed
+            }

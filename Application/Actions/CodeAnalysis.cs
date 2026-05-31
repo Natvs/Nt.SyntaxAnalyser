@@ -8,7 +8,7 @@ namespace Nt.Syntax.Actions
     {
         public override void Perform()
         {
-            if (Context.Grammar == null)
+            if (Context.Reader == null)
             {
                 Console.WriteLine("No grammar loaded. Please load a grammar before performing code analysis.");
                 Transition();
@@ -17,8 +17,6 @@ namespace Nt.Syntax.Actions
             }
             try
             {
-                var reader = SourceReader.CreateFromGrammar(Context.Grammar, [' ', '\n', '\t'], ["{", "}", ":", ";"], [';', '}']);
-
                 bool continue_analysis = true;
                 while (continue_analysis)
                 {
@@ -30,8 +28,7 @@ namespace Nt.Syntax.Actions
                         text = Console.ReadLine();
                         if (text != "end") input += text + "\n";
                     }
-                    var analyseResult = reader.AnalyseString(input);
-                    if (Context.Grammar == null) return;
+                    var analyseResult = Context.Reader.AnalyseString(input);
                     PrintAnalyseResult(analyseResult);
 
                     continue_analysis = false;

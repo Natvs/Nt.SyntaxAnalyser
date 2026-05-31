@@ -87,4 +87,3 @@ let rec public compare_grammars (g1: Grammar) (g2: Grammar) =
         ::(compare_regexs_set (List.ofSeq g1.RegularExpressions) (List.ofSeq g2.RegularExpressions))
         ::[]
     comparisons |> List.forall (fun b -> b = true)
-

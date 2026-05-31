@@ -22,9 +22,6 @@ namespace Nt.Syntax.Actions
 
         public override void Perform()
         {
-            var config = SyntaxParserConfig.GetInstance();
-            config.SetSymbolFactory(new LLAnalysing.Utils.SyntaxSymbolFactory());
-
             Console.WriteLine("Welcome to Nt Syntax Analyser!");
             Console.WriteLine("Select a program to execute");
             Console.WriteLine("1. Write new grammar");

@@ -10,8 +10,7 @@ namespace Nt.Syntax.Actions
         {
             string? text = null;
             string input = "";
-            //SyntaxParserConfig.GetInstance().SymbolFactory = new Syntax
-            var generator = new SyntaxParser();
+
             Console.WriteLine("Enter text to generate grammar. Write a new line 'end' when done with the grammar.");
             // Ask the user to fill the grammar
             while (text != "end")
@@ -22,7 +21,11 @@ namespace Nt.Syntax.Actions
             try
             {
                 // Creates a new grammar from the user's input
-                Grammar grammar = generator.ParseString(input);
+                var reader = SourceReader.CreateFromString(input, 
+                    ['\n', '\t', ' '], 
+                    [";", ":", "{", "}", "=", "+", "-", "*", "/"], 
+                    [';', '}']
+                );
                 Console.WriteLine();
                 Console.WriteLine("Grammar successfully created and parsed to LL1. Do you want to save it?");
 
@@ -45,12 +48,7 @@ namespace Nt.Syntax.Actions
 
                 // Displays the parsed grammar
                 Transition();
-                Console.WriteLine("Created grammar:\n" + grammar.ToString());
-
-                // Applies pre-analysis transformations to the grammar
-                LL1Parser.Parse(grammar);
-                Transition();
-                Console.WriteLine("Parsed grammar:\n" + grammar.ToString());
+                Console.WriteLine("Parsed grammar:\n" + reader.GetGrammar().ToString());
             }
             catch (Exception ex)
             {

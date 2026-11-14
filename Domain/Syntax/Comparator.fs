@@ -79,11 +79,14 @@ let rec public compare_grammars (g1: Grammar) (g2: Grammar) =
         elif g1.Axiom = null || g2.Axiom = null then false
         else g1.Axiom.Symbol = g2.Axiom.Symbol
 
+    let extract_terminals (g: Grammar) = g.Terminals |> List.ofSeq |> List.map (fun t -> t.Symbol)
+    let extract_non_terminals (g: Grammar) = g.NonTerminals |> List.ofSeq |> List.map (fun nt -> nt.Symbol)
+
     let comparisons = 
         compare_axioms
-        ::(compare_tokens_list (g1.Terminals.GetSymbols() |> List.ofSeq) (g2.Terminals.GetSymbols() |> List.ofSeq))
-        ::(compare_tokens_list (g1.NonTerminals.GetSymbols() |> List.ofSeq) (g2.NonTerminals.GetSymbols() |> List.ofSeq))
-        ::(compare_rules_set (List.ofSeq g1.Rules) (List.ofSeq g2.Rules))
-        ::(compare_regexs_set (List.ofSeq g1.RegularExpressions) (List.ofSeq g2.RegularExpressions))
+        ::(compare_tokens_list (g1 |> extract_terminals) (g2 |> extract_terminals))
+        ::(compare_tokens_list (g1 |> extract_non_terminals) (g2 |> extract_non_terminals))
+        ::(compare_rules_set (g1.Rules |> List.ofSeq) (g2.Rules |> List.ofSeq))
+        ::(compare_regexs_set (g1.RegularExpressions |> List.ofSeq) (g2.RegularExpressions |> List.ofSeq))
         ::[]
     comparisons |> List.forall (fun b -> b = true)

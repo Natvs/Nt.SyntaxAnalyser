@@ -95,9 +95,9 @@ let rec public factorise_rules (g: Grammar) (rules_subset: Rule list): Grammar =
     )
 
     (*Add the new non-terminal used as new rules symbol*)
-    let new_symbol =
+    let axiom =
         reference.Token.Symbol
-        |> get_extended_name "_fact" (g.NonTerminals.GetSymbols() |> List.ofSeq)
+        |> get_extended_name "_fact" (g.NonTerminals |> List.ofSeq |> List.map (fun nt -> nt.Symbol))
         |> add_as_non_terminal g
 
     (*Creates the new factorisation rules*)
@@ -113,11 +113,11 @@ let rec public factorise_rules (g: Grammar) (rules_subset: Rule list): Grammar =
     g |> remove_rules_from_grammar factorised_rules
 
     (*Add the new factorisation rules to the grammar*)
-    |> add_rules_to_grammar new_symbol new_derivations
+    |> add_rules_to_grammar axiom.Symbol new_derivations
 
     (*Create the common pattern rule*)
     |> add_rule_to_grammar reference.Token.Symbol common_pattern
-    |> add_non_terminal_to_derivation new_symbol
+    |> add_non_terminal_to_derivation axiom.Symbol
     |> ignore
 
 
@@ -125,7 +125,7 @@ let rec public factorise_rules (g: Grammar) (rules_subset: Rule list): Grammar =
     let filtered_new_rules =
         g.Rules
         |> List.ofSeq
-        |> List.filter(fun r -> r.Token.Symbol = new_symbol)
+        |> List.filter(fun r -> r.Token.Symbol = axiom.Symbol)
     if filtered_new_rules |> need_factorisation 
         then 
             filtered_new_rules 

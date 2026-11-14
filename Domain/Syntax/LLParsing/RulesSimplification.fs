@@ -74,7 +74,7 @@ let rec public replace_unique_defined_non_terminals (g: Grammar) =
     let rules = g.Rules |> List.ofSeq
     let unique = 
         rules 
-        |> get_unique_defined_non_terminals [] (g.NonTerminals.GetSymbols() |> List.ofSeq)
+        |> get_unique_defined_non_terminals [] (g.NonTerminals |> List.ofSeq |> List.map (fun nt -> nt.Symbol))
         |> List.filter (fun symbol -> rules |> List.exists (fun r -> r.Token.Symbol = symbol))
     1 |> ignore
     g |> replace_non_terminals unique rules |> ignore

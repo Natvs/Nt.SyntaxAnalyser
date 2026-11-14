@@ -9,7 +9,8 @@ internal class Program
         var context = new ApplicationContext();
 
         // Iterate until the user escapes from the initial state
-        while (!context.Automaton.IsEmpty())
+        context.Automaton.CurrentState?.Activate();
+        while (!context.Automaton.IsEmpty)
         {
             var answer = Console.ReadLine();
             if (answer == null) continue;

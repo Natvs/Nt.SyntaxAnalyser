@@ -87,12 +87,12 @@ let internal get_lookahead_set (g: Grammar) (checkpoints: System.Collections.Gen
     let empty_generators = g |> EmptyAnalyser.analyse
     let firsts = (g, empty_generators) ||> FirstsAnalyser.analyse
     let follows = (g, empty_generators, firsts) |||> FollowsAnalyser.analyse
-    let eof = g.Terminals.Get("EOF") :?> SyntaxSymbol;
+    let eof = g.Terminals.Get(fun t -> t.Name = "EOF").Symbol :?> SyntaxSymbol;
     {
         Axiom = SyntaxSymbol(g.Axiom.Symbol.Name)
         EOF = eof
-        Terminals = g.Terminals.GetSymbols() |> List.ofSeq |> List.map(fun s -> SyntaxSymbol(s.Name))
-        NonTerminals = g.NonTerminals.GetSymbols() |> List.ofSeq |> List.map(fun s -> SyntaxSymbol(s.Name))
+        Terminals = g.Terminals |> List.ofSeq |> List.map(fun s -> SyntaxSymbol(s.Name))
+        NonTerminals = g.NonTerminals |> List.ofSeq |> List.map(fun s -> SyntaxSymbol(s.Name))
         Checkpoints = checkpoints |> List.ofSeq |> List.map (fun name -> SyntaxSymbol(sprintf "%c" name))
         Rules = g.Rules |> List.ofSeq |> get_all_enriched_rules empty_generators firsts follows;
         RegEx = g.RegularExpressions |> List.ofSeq |> get_all_enriched_regexs

@@ -7,12 +7,12 @@ namespace Nt.Syntax.Automaton
     {
         public ApplicationContext()
         {
-            Automaton.Push(Home.GetState(this), true);
+            Automaton.Push(Home.GetState(this));
         }
 
         public SourceReader? Reader { get; set; } = null;
 
-        public StackAutomaton<string> Automaton { get; private set; } = new StackAutomaton<string>().SetAutoPerformAction();
+        public StackAutomaton<string> Automaton { get; private set; } = new StackAutomaton<string>();
 
     }
 }

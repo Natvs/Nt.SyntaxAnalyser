@@ -6,13 +6,13 @@ namespace Nt.Syntax.Actions
 {
     internal class Home(ApplicationContext context) : ProgramMethod(context)
     {
-        public static State<string> GetState(ApplicationContext context)
+        public static IState<string> GetState(ApplicationContext context)
         {
-            var creationState = new State<string>(new GrammarCreation(context));
-            var loaderState = new State<string>(new GrammarLoader(context));
-            var analyseState = new State<string>(new CodeAnalysis(context));
+            var creationState = new State<string>().SetAction(new GrammarCreation(context)).SetFinal();
+            var loaderState = new State<string>().SetAction(new GrammarLoader(context)).SetFinal();
+            var analyseState = new State<string>().SetAction(new CodeAnalysis(context)).SetFinal();
 
-            var newState = new State<string>(new Home(context));
+            var newState = new State<string>().SetAction(new Home(context));
             newState.AddTransition(new Transition<string>("1", creationState));
             newState.AddTransition(new Transition<string>("2", loaderState));
             newState.AddTransition(new Transition<string>("3", analyseState));

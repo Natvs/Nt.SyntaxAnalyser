@@ -12,7 +12,6 @@ namespace Nt.Syntax.Actions
             {
                 Console.WriteLine("No grammar loaded. Please load a grammar before performing code analysis.");
                 Transition();
-                Context.Automaton.Pop(true);
                 return;
             }
             try
@@ -46,7 +45,6 @@ namespace Nt.Syntax.Actions
             finally
             {
                 Transition();
-                Context.Automaton.Pop(true);
             }
         }
 

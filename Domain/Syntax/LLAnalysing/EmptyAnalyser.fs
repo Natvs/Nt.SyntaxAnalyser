@@ -39,7 +39,7 @@ let rec private get_all_empty_generators (rules: Rule list) (empty_generators: I
 [<CompiledName("Analyse")>]
 let public analyse (g: Grammar) =
     let rules = g.Rules |> List.ofSeq
-    let non_terminals = g.NonTerminals.GetSymbols() |> List.ofSeq
+    let non_terminals = g.NonTerminals |> List.ofSeq |> List.map (fun nt -> nt.Symbol)
     let empty_generators = non_terminals |> get_direct_empty_generators rules
     non_terminals |> get_all_empty_generators rules empty_generators
 

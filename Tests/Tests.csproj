@@ -23,8 +23,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Application\Nt.SyntaxAnalyser.Application.csproj" />
-    <ProjectReference Include="..\Domain\Nt.SyntaxAnalyser.Domain.fsproj" />
+    <ProjectReference Include="..\Domain\Domain.fsproj" />
   </ItemGroup>
 
   <ItemGroup>

@@ -1,6 +1,4 @@
 ﻿using Nt.Syntax.Automaton;
-using Nt.Syntax.LLParsing;
-using Nt.Syntax.Structures;
 
 namespace Nt.Syntax.Actions
 {
@@ -57,7 +55,6 @@ namespace Nt.Syntax.Actions
             finally
             {
                 Transition();
-                Context.Automaton.Pop(true);
             }
         }
     }

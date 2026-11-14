@@ -58,7 +58,7 @@ let rec private get_all_follows (empty_generators: ISymbol list) (firsts: Map<Sy
 /// Initialize the follows map with EOF for the axiom
 let rec private init_follows (g: Grammar) =
     g.GetBuilder().AddTerminal("EOF") |> ignore
-    let eof = g.Terminals.Get("EOF") :?> SyntaxSymbol
+    let eof = g.Terminals.Get(fun t -> t.Name = "EOF").Symbol :?> SyntaxSymbol
     let axiom = g.Axiom.Symbol :?> SyntaxSymbol
     Map [ (axiom, Set [ eof ]) ]
 

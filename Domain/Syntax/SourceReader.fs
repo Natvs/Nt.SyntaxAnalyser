@@ -16,10 +16,7 @@ type SourceReader (
     checkpoints: System.Collections.Generic.List<char>
     ) =
 
-    let _analyse_set = 
-        get_lookahead_set 
-            (grammar |> parse_to_LL1) 
-            checkpoints
+    let _analyse_set = get_lookahead_set grammar checkpoints
 
     let _reader = SymbolsParser(
         SyntaxSymbolFactory(),
@@ -40,7 +37,7 @@ type SourceReader (
         this.AnalyseString(content)
 
     static member CreateFromGrammar (grammar: Grammar, separators: System.Collections.Generic.List<char>, symbols: System.Collections.Generic.List<string>, checkpoints: System.Collections.Generic.List<char>) =
-        SourceReader(grammar, separators, symbols, checkpoints)
+        SourceReader(grammar |> parse_to_LL1, separators, symbols, checkpoints)
 
     static member CreateFromString (content: string, separators: System.Collections.Generic.List<char>, symbols: System.Collections.Generic.List<string>, checkpoints: System.Collections.Generic.List<char>) =
         SourceReader(parse_grammar_from_string content, separators, symbols, checkpoints)

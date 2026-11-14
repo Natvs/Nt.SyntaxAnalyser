@@ -67,8 +67,8 @@ let rec private merge_same_symbol_rules (g: Grammar) (symbol: ISymbol) =
             |> List.map (fun s -> s.Name)
             |> merge_names
 
-        if new_name |> is_symbol_existing (g.NonTerminals.GetSymbols() |> List.ofSeq) = false then
-            let new_symbol = 
+        if new_name |> is_symbol_existing (g.NonTerminals |> List.ofSeq |> List.map (fun nt -> nt.Symbol)) = false then
+            let axiom = 
                 new_name
                 |> add_as_non_terminal g
 
@@ -81,10 +81,10 @@ let rec private merge_same_symbol_rules (g: Grammar) (symbol: ISymbol) =
                 |> merge_patterns
 
             g
-            |> add_regex_to_grammar new_symbol new_pattern
+            |> add_regex_to_grammar axiom.Symbol new_pattern
             |> ignore
 
-        let new_token = NonTerminal(g.NonTerminals.Get(new_name), -1)
+        let new_token = g.NonTerminals.Get(fun nt -> nt.Name = new_name).Clone(-1)
 
         (*Remove old rules and create new ones with the merged symbol*)
         rules
@@ -105,19 +105,19 @@ let merge_regexs (g: Grammar) =
     The second merges regular expressions when the regex symbol is the first symbol of derivation of rules with the same symbol.*)
 
     (*Merges patterns when a regex has several definitions*)
-    g.NonTerminals.GetSymbols()
+    g.NonTerminals
     |> List.ofSeq
     |> List.filter (fun nt ->
         g.RegularExpressions
         |> List.ofSeq
-        |> List.exists (fun rg -> rg.Token.Symbol = nt)
+        |> List.exists (fun rg -> rg.Token.Symbol = nt.Symbol)
     )
-    |> List.iter (fun index -> merge_same_symbol_regex g index |> ignore)
+    |> List.iter (fun nt -> merge_same_symbol_regex g nt.Symbol |> ignore)
 
     (*Merges patterns when a non terminal has two rules starting with regexs*)
-    g.NonTerminals.GetSymbols()
+    g.NonTerminals
     |> List.ofSeq
-    |> List.iter (fun symbol -> merge_same_symbol_rules g symbol |> ignore)
+    |> List.iter (fun nt -> merge_same_symbol_rules g nt.Symbol |> ignore)
 
     g
 

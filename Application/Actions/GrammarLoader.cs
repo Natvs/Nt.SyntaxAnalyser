@@ -30,7 +30,6 @@ namespace Nt.Syntax.Actions
             finally
             {
                 Transition();
-                Context.Automaton.Pop(true);
             }
         }
 

@@ -11,12 +11,12 @@ open Nt.Syntax.LLParsing.RulesSimplification
 let private get_unused_non_terminals (g: Grammar) =
     g
     |> get_used_symbols (fun t -> t.Type = GrammarTokenType.NonTerminal)
-    |> get_complementary (g.NonTerminals.GetSymbols() |> List.ofSeq)   
+    |> get_complementary (g.NonTerminals |> List.ofSeq |> List.map (fun nt -> nt.Symbol))
 
 let private get_unused_terminals (g: Grammar) =
     g
     |> get_used_symbols (fun t -> t.Type = GrammarTokenType.Terminal)
-    |> get_complementary (g.Terminals.GetSymbols() |> List.ofSeq)
+    |> get_complementary (g.Terminals |> List.ofSeq |> List.map (fun t -> t.Symbol))
 
 /// Remove all unused and unreachable terminals, non-terminals, rules and regexs
 let private eliminate_unused_items (g: Grammar) =
@@ -42,7 +42,7 @@ let public parse_to_LL1(g: Grammar): Grammar =
 /// Read a string and parse it to a grammar
 [<CompiledName("ParseString")>]
 let public parse_grammar_from_string (input: string) =
-    Nt.Syntax.SyntaxParserConfig.GetInstance().SetSymbolFactory(Nt.Syntax.LLAnalysing.SyntaxSymbolFactory());
+    Nt.Syntax.SyntaxParserConfig.GetConfig().SetSymbolFactory(Nt.Syntax.LLAnalysing.SyntaxSymbolFactory());
     let parser = Nt.Syntax.SyntaxParser()
     parser.ParseString(input)
     |> parse_to_LL1
@@ -50,7 +50,7 @@ let public parse_grammar_from_string (input: string) =
 /// Read a file and parse the content to a grammar
 [<CompiledName("ParseFile")>]
 let public parse_grammar_from_file (filename: string) =
-    Nt.Syntax.SyntaxParserConfig.GetInstance().SetSymbolFactory(Nt.Syntax.LLAnalysing.SyntaxSymbolFactory());
+    Nt.Syntax.SyntaxParserConfig.GetConfig().SetSymbolFactory(Nt.Syntax.LLAnalysing.SyntaxSymbolFactory());
     let parser = Nt.Syntax.SyntaxParser()
     parser.ParseFile(filename)
     |> parse_to_LL1

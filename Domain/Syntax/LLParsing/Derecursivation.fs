@@ -14,9 +14,9 @@ let private need_direct_derecursivation (g: Grammar) (s: ISymbol): bool =
 
 /// Eliminates direct left recursivity for a given non-terminal in the grammar
 let private eliminate_direct_recursivity (s: ISymbol) (g:Grammar) =
-    let new_symbol =
+    let axiom =
         s
-        |> get_extended_name "_rec" (g.NonTerminals.GetSymbols() |> List.ofSeq)
+        |> get_extended_name "_rec" (g.NonTerminals |> List.ofSeq |> List.map (fun nt -> nt.Symbol))
         |> add_as_non_terminal g
 
     let rules = 
@@ -26,7 +26,7 @@ let private eliminate_direct_recursivity (s: ISymbol) (g:Grammar) =
          
     (*Add an empty rule with the new symbol*)
     g
-    |> add_empty_rule_to_grammar new_symbol
+    |> add_empty_rule_to_grammar axiom.Symbol
     |> ignore
          
     (*Add new symbol to the end of non-recursive rules*)
@@ -34,7 +34,7 @@ let private eliminate_direct_recursivity (s: ISymbol) (g:Grammar) =
     |> List.filter(fun r -> r.Derivation[0] |> compare_token s GrammarTokenType.NonTerminal = false )
     |> List.iter (fun r -> 
         r
-        |> add_non_terminal_to_derivation new_symbol
+        |> add_non_terminal_to_derivation axiom.Symbol
         |> ignore)
 
     (*Remove recursive rules and add new rules with no direct recursion*)
@@ -43,12 +43,12 @@ let private eliminate_direct_recursivity (s: ISymbol) (g:Grammar) =
     |> List.iter( fun r -> 
         let new_derivation =
             r
-            |> add_non_terminal_to_derivation new_symbol
+            |> add_non_terminal_to_derivation axiom.Symbol
             |> remove_first_token
 
         g 
         |> remove_rule_from_grammar r
-        |> add_rule_to_grammar new_symbol new_derivation
+        |> add_rule_to_grammar axiom.Symbol new_derivation
         |> ignore)
 
     g
@@ -101,9 +101,9 @@ let rec private eliminate_indirect_recursivity (left: ISymbol list) (seen: ISymb
 [<CompiledName("EliminateRecursivity")>]
 let public eliminate_recursivity (g: Grammar) =
     let nonTerminals = 
-        g.NonTerminals.GetSymbols() 
+        g.NonTerminals
         |> List.ofSeq
-        |> List.map(fun s -> s :?> Nt.Syntax.LLAnalysing.SyntaxSymbol)
+        |> List.map(fun nt -> nt.Symbol :?> Nt.Syntax.LLAnalysing.SyntaxSymbol)
         |> Nt.Syntax.LLAnalysing.Utils.get_ordered_symbols
         |> List.map(fun s -> s :> ISymbol)
 

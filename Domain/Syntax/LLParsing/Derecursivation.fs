@@ -8,7 +8,7 @@ open Nt.Syntax.LLParsing.Utils
 let private need_direct_derecursivation (g: Grammar) (s: ISymbol): bool =
     g.Rules
     |> List.ofSeq
-    |> List.filter(fun r -> r.Token.Symbol = s && r.Derivation.Count > 0)
+    |> List.filter(fun r -> r.Axiom.Symbol = s && r.Derivation.Count > 0)
     |> List.filter(fun r -> r.Derivation[0] |> compare_token s GrammarTokenType.NonTerminal)
     |> List.isEmpty = false
 
@@ -22,7 +22,7 @@ let private eliminate_direct_recursivity (s: ISymbol) (g:Grammar) =
     let rules = 
         g.Rules
         |> List.ofSeq
-        |> List.filter (fun r -> r.Token.Symbol = s && r.Derivation.Count > 0)
+        |> List.filter (fun r -> r.Axiom.Symbol = s && r.Derivation.Count > 0)
          
     (*Add an empty rule with the new symbol*)
     g
@@ -59,15 +59,15 @@ let private eliminate_symbol_indirect_recursivity (axiom: ISymbol) (first_symbol
 
     let recursive_rules = 
         rules 
-        |> List.filter(fun r -> r.Token.Symbol = axiom && r.Derivation.Count > 0)
+        |> List.filter(fun r -> r.Axiom.Symbol = axiom && r.Derivation.Count > 0)
         |> List.filter(fun r -> r.Derivation[0] |> compare_token first_symbol GrammarTokenType.NonTerminal &&
                                 g.Rules 
                                 |> List.ofSeq 
-                                |> List.exists (fun sr -> sr.Token.Symbol = r.Derivation[0].Symbol))
+                                |> List.exists (fun sr -> sr.Axiom.Symbol = r.Derivation[0].Symbol))
 
     let symbol_rules = 
         rules 
-        |> List.filter(fun r -> r.Token.Symbol = first_symbol)
+        |> List.filter(fun r -> r.Axiom.Symbol = first_symbol)
 
     (*For all of the recursive rules, remove the rule and add an equivalent non recursive one*)
     recursive_rules 
@@ -111,7 +111,7 @@ let public eliminate_recursivity (g: Grammar) =
     let regex_symbols =
         g.RegularExpressions
         |> List.ofSeq
-        |> List.map (_.Token.Symbol)
+        |> List.map (_.Axiom.Symbol)
         |> List.distinct
 
     g

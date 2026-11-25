@@ -7,7 +7,7 @@ open Nt.Syntax.LLAnalysing.Utils
 // Check if a symbol has a direct empty rule
 let private is_direct_empty_rule_symbol (rules: Rule list) (symbol: ISymbol) =
     rules
-    |> List.exists( fun r -> r.Token.Symbol = symbol && r.Derivation.Count = 0 )
+    |> List.exists( fun r -> r.Axiom.Symbol = symbol && r.Derivation.Count = 0 )
 
 // Get all non-terminals that have direct empty rules
 let private get_direct_empty_generators (rules: Rule list) (non_terminals: ISymbol list) =
@@ -18,7 +18,7 @@ let private get_direct_empty_generators (rules: Rule list) (non_terminals: ISymb
 let private is_emtpy_rule_symbol (rules: Rule list) (empty_generators: ISymbol list) (symbol: ISymbol) =
     rules
     |> List.exists (fun r -> 
-        r.Token.Symbol = symbol && 
+        r.Axiom.Symbol = symbol && 
         r.Derivation.GetTokens() |> List.ofSeq |> is_sequence_empty_generator empty_generators)
 
 // Perform one iteration to compute new empty generators

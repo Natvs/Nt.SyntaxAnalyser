@@ -45,7 +45,7 @@ let rec private get_follows
     match rules with
     | [] -> follows
     | rule::tail ->
-        let new_follows = (rule.Token.Symbol, rule.Derivation |> List.ofSeq) ||> get_sequence_follows empty_generators firsts follows
+        let new_follows = (rule.Axiom.Symbol, rule.Derivation |> List.ofSeq) ||> get_sequence_follows empty_generators firsts follows
         tail |> get_follows empty_generators firsts new_follows
 
 /// Recursively compute follows until no changes occur

@@ -31,10 +31,10 @@ type internal AnalyseSet = {
 
 /// Get a structure containing rule information enriched with directive symbols
 let private get_enriched_rule (empty_generators: ISymbol list) (firsts: Map<SyntaxSymbol, Set<SyntaxSymbol>>) (follows: Map<SyntaxSymbol, Set<SyntaxSymbol>>) (rule: Rule) =
-    if (empty_generators |> List.contains rule.Token.Symbol) 
+    if (empty_generators |> List.contains rule.Axiom.Symbol) 
         then 
             let token_follows = 
-                follows.TryFind(rule.Token.Symbol :?> SyntaxSymbol)
+                follows.TryFind(rule.Axiom.Symbol :?> SyntaxSymbol)
                 |> Option.defaultValue Set.empty
             let directive_symbols = 
                 if is_sequence_empty_generator empty_generators (rule.Derivation |> List.ofSeq)
@@ -45,13 +45,13 @@ let private get_enriched_rule (empty_generators: ISymbol list) (firsts: Map<Synt
                     else rule.Derivation 
                             |> List.ofSeq
                             |> get_sequence_firsts empty_generators firsts
-            { Token = rule.Token; Derivation = rule.Derivation |> List.ofSeq; DirectiveSymbols = directive_symbols }
+            { Token = rule.Axiom; Derivation = rule.Derivation |> List.ofSeq; DirectiveSymbols = directive_symbols }
         else 
             let directive_symbols =
                 rule.Derivation
                 |> List.ofSeq
                 |> get_sequence_firsts empty_generators firsts
-            { Token = rule.Token; Derivation = rule.Derivation |> List.ofSeq; DirectiveSymbols = directive_symbols }
+            { Token = rule.Axiom; Derivation = rule.Derivation |> List.ofSeq; DirectiveSymbols = directive_symbols }
 
 /// Get a pattern enriched with start and end anchors
 let rec private get_sub_enriched_regex (pattern: char list) (depth: int) =
@@ -68,7 +68,7 @@ let private get_enriched_regex (regex: RegularExpression) =
         get_sub_enriched_regex (regex.Pattern |> List.ofSeq) 0
         |> List.toArray
         |> System.String
-    { Token = regex.Token; Pattern = "^" + new_pattern + "$" }
+    { Token = regex.Axiom; Pattern = "^" + new_pattern + "$" }
 
 /// Get all enriched rules from a list of rules
 let rec private get_all_enriched_rules (empty_generators: ISymbol list) (firsts: Map<SyntaxSymbol, Set<SyntaxSymbol>>) (follows: Map<SyntaxSymbol, Set<SyntaxSymbol>>) (rules: Rule list) =

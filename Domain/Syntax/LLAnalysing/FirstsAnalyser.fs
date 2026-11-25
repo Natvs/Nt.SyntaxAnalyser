@@ -17,7 +17,7 @@ let rec private get_firsts (empty_generators: ISymbol list) (firsts: Map<SyntaxS
                 match opt with
                 | Some lst -> Some( lst + local_new_firsts )
                 | None -> Some( local_new_firsts )
-            let new_firsts = firsts.Change (rule.Token.Symbol :?> SyntaxSymbol, _get_new_firsts_set)
+            let new_firsts = firsts.Change (rule.Axiom.Symbol :?> SyntaxSymbol, _get_new_firsts_set)
             tail |> get_firsts empty_generators new_firsts
 
 /// Recursively compute all firsts until no new ones are found

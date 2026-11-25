@@ -42,3 +42,18 @@ RULES:
 
 REGULAR EXPRESSIONS:
 	<label\>			= [a-z_-]*;
+
+
+
+
+ABSTRACT RULES
+
+	<terrain\> ==> Terrain
+	(
+		type = <type\>
+		size = <size\>
+		label = <label\>
+	)
+	
+;
+	

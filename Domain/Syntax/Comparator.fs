@@ -28,7 +28,7 @@ let rec public compare_patterns (p1: GrammarToken list) (p2: GrammarToken list) 
 
 [<CompiledName("CompareRules")>]
 let rec public compare_rules (r1: Rule) (r2: Rule) =
-    match compare_grammar_token r1.Token r2.Token with
+    match compare_grammar_token r1.Axiom r2.Axiom with
         | false -> false
         | true -> compare_patterns (List.ofSeq r1.Derivation) (List.ofSeq r2.Derivation)
 
@@ -63,7 +63,7 @@ let rec public compare_regexs (e1: RegularExpression) (e2: RegularExpression) =
 
     let sub_patterns_1 = split_regex (e1.Pattern.ToCharArray() |> List.ofArray)
     let sub_patterns_2 = split_regex (e2.Pattern.ToCharArray() |> List.ofArray)
-    compare_grammar_token e1.Token e2.Token && compare_sub_patterns sub_patterns_1 sub_patterns_2
+    compare_grammar_token e1.Axiom e2.Axiom && compare_sub_patterns sub_patterns_1 sub_patterns_2
     
 [<CompiledName("CompareRegExs")>]
 let rec public compare_regexs_set (l1: RegularExpression list) (l2: RegularExpression list) =

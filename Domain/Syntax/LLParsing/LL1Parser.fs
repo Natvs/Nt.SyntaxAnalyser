@@ -6,6 +6,7 @@ open Nt.Syntax.LLParsing.Derecursivation
 open Nt.Syntax.LLParsing.Factorisation
 open Nt.Syntax.LLParsing.RegexMerge
 open Nt.Syntax.LLParsing.RulesSimplification
+open Nt.Syntax.Abstraction.Builder
 
 
 let private get_unused_non_terminals (g: Grammar) =
@@ -43,7 +44,9 @@ let public parse_to_LL1(g: Grammar): Grammar =
 [<CompiledName("ParseString")>]
 let public parse_grammar_from_string (input: string) =
     Nt.Syntax.SyntaxParserConfig.GetConfig().SetSymbolFactory(Nt.Syntax.LLAnalysing.SyntaxSymbolFactory());
-    let parser = Nt.Syntax.SyntaxParser()
+    let parser = 
+        Nt.Syntax.SyntaxParser()
+        |> add_abstraction_rules
     parser.ParseString(input)
     |> parse_to_LL1
 
@@ -51,6 +54,8 @@ let public parse_grammar_from_string (input: string) =
 [<CompiledName("ParseFile")>]
 let public parse_grammar_from_file (filename: string) =
     Nt.Syntax.SyntaxParserConfig.GetConfig().SetSymbolFactory(Nt.Syntax.LLAnalysing.SyntaxSymbolFactory());
-    let parser = Nt.Syntax.SyntaxParser()
+    let parser = 
+        Nt.Syntax.SyntaxParser()
+        |> add_abstraction_rules
     parser.ParseFile(filename)
     |> parse_to_LL1

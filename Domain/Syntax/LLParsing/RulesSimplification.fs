@@ -26,7 +26,7 @@ let public eliminate_identical_rules (g: Grammar) =
 [<CompiledName("RemoveUnreachableRules")>]
 let rec public eliminate_unused_rules (rules: Rule list) (unused: ISymbol list) (g: Grammar) =
     rules |> List.iter (fun r ->
-            if unused |> List.contains r.Token.Symbol
+            if unused |> List.contains r.Axiom.Symbol
             then g |> remove_rules_from_grammar (r::[]) |> ignore
         )
 
@@ -40,15 +40,15 @@ let rec public eliminate_unused_rules (rules: Rule list) (unused: ISymbol list) 
 let rec private get_unique_defined_non_terminals (seen: ISymbol list) (left: ISymbol list) (rules: Rule list) =
     match rules with
     | [] -> left
-    | rule::tail when seen |> List.contains rule.Token.Symbol -> 
-        tail |> get_unique_defined_non_terminals seen (left |> List.except (rule.Token.Symbol::[]))
-    | rule::tail -> tail |> get_unique_defined_non_terminals (rule.Token.Symbol::seen) left
+    | rule::tail when seen |> List.contains rule.Axiom.Symbol -> 
+        tail |> get_unique_defined_non_terminals seen (left |> List.except (rule.Axiom.Symbol::[]))
+    | rule::tail -> tail |> get_unique_defined_non_terminals (rule.Axiom.Symbol::seen) left
 
 let rec private get_new_pattern (rules: Rule list) (unique: ISymbol list) (pattern: GrammarToken list) =
     match pattern with
     | [] -> []
     | token::tail when token.Type = GrammarTokenType.NonTerminal && unique |> List.contains token.Symbol ->
-        let insert_sequence = (rules |> List.find (fun r -> r.Token.Symbol = token.Symbol)).Derivation |> List.ofSeq
+        let insert_sequence = (rules |> List.find (fun r -> r.Axiom.Symbol = token.Symbol)).Derivation |> List.ofSeq
         insert_sequence@(tail |> get_new_pattern rules unique)
     | token::tail -> token::(tail |> get_new_pattern rules unique)
     
@@ -60,7 +60,7 @@ let rec private replace_non_terminals (unique: ISymbol list) (rules: Rule list) 
                             |> List.ofSeq
                             |> get_new_pattern (g.Rules |> List.ofSeq) unique
         g
-        |> add_rule_to_grammar rule.Token.Symbol new_pattern
+        |> add_rule_to_grammar rule.Axiom.Symbol new_pattern
         |> ignore
 
         g
@@ -75,7 +75,7 @@ let rec public replace_unique_defined_non_terminals (g: Grammar) =
     let unique = 
         rules 
         |> get_unique_defined_non_terminals [] (g.NonTerminals |> List.ofSeq |> List.map (fun nt -> nt.Symbol))
-        |> List.filter (fun symbol -> rules |> List.exists (fun r -> r.Token.Symbol = symbol))
+        |> List.filter (fun symbol -> rules |> List.exists (fun r -> r.Axiom.Symbol = symbol))
     1 |> ignore
     g |> replace_non_terminals unique rules |> ignore
     if Comparator.compare_rules_set (g.Rules |> List.ofSeq) rules = false then g |> replace_unique_defined_non_terminals |> ignore

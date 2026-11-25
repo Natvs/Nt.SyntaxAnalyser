@@ -9,8 +9,7 @@ namespace Nt.Tests.Syntax.LLAnalysing
     {
         private static Dictionary<string, IEnumerable<string>> GetFollows(string filename)
         {
-            var parser = new SyntaxParser();
-            var grammar = parser.ParseFile(filename);
+            var grammar = ParseTest(TestType.General, "Follows/" + filename);
             var empty_generators = EmptyAnalyser.Analyse(grammar);
             var firsts = FirstsAnalyser.Analyse(grammar, empty_generators);
             var follows = FollowsAnalyser.Analyse(grammar, empty_generators, firsts);
@@ -26,7 +25,7 @@ namespace Nt.Tests.Syntax.LLAnalysing
         [Fact]
         public void Follows_test1()
         {
-            var follows = GetFollows("../../../Resources/Analyse/Follows/follows_test1.txt");
+            var follows = GetFollows("follows_test1");
 
             AssertContains(follows["A"], ["EOF"]);
         }
@@ -34,7 +33,7 @@ namespace Nt.Tests.Syntax.LLAnalysing
         [Fact]
         public void Follows_test2()
         {
-            var follows = GetFollows("../../../Resources/Analyse/Follows/follows_test2.txt");
+            var follows = GetFollows("follows_test2");
 
             AssertContains(follows["A"], ["EOF"]);
             AssertContains(follows["B"], ["a"]);
@@ -43,7 +42,7 @@ namespace Nt.Tests.Syntax.LLAnalysing
         [Fact]
         public void Follows_test3()
         {
-            var follows = GetFollows("../../../Resources/Analyse/Follows/follows_test3.txt");
+            var follows = GetFollows("follows_test3");
 
             AssertContains(follows["A"], ["EOF"]);
             AssertContains(follows["B"], ["EOF"]);
@@ -52,7 +51,7 @@ namespace Nt.Tests.Syntax.LLAnalysing
         [Fact]
         public void Follows_test4()
         {
-            var follows = GetFollows("../../../Resources/Analyse/Follows/follows_test4.txt");
+            var follows = GetFollows("follows_test4");
 
             AssertContains(follows["A"], ["EOF"]);
             AssertContains(follows["B"], ["a"]);
@@ -62,7 +61,7 @@ namespace Nt.Tests.Syntax.LLAnalysing
         [Fact]
         public void Follows_test5()
         {
-            var follows = GetFollows("../../../Resources/Analyse/Follows/follows_test5.txt");
+            var follows = GetFollows("follows_test5");
 
             AssertContains(follows["A"], ["EOF"]);
             AssertContains(follows["B"], ["b"]);
@@ -72,7 +71,7 @@ namespace Nt.Tests.Syntax.LLAnalysing
         [Fact]
         public void Follows_test6()
         {
-            var follows = GetFollows("../../../Resources/Analyse/Follows/follows_test6.txt");
+            var follows = GetFollows("follows_test6");
 
             AssertContains(follows["A"], ["EOF"]);
             AssertContains(follows["B"], ["b", "EOF"]);

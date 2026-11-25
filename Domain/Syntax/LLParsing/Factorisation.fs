@@ -83,8 +83,8 @@ let rec private get_next (pattern: GrammarToken list) (derivation: GrammarToken 
 let rec public factorise_rules (g: Grammar) (rules_subset: Rule list): Grammar =
     if rules_subset.Length = 0 then raise (InvalidRulesException "Cannot factorise an empty set of rules")
     
-    let common_symbol = rules_subset[0].Token.Symbol
-    if rules_subset |> List.forall(fun r -> r.Token.Symbol = common_symbol) = false then raise (InvalidRulesException "Rules must have the same symbol")
+    let common_symbol = rules_subset[0].Axiom.Symbol
+    if rules_subset |> List.forall(fun r -> r.Axiom.Symbol = common_symbol) = false then raise (InvalidRulesException "Rules must have the same symbol")
     
     let reference = rules_subset |> List.find(fun r -> r |> has_common_pattern (rules_subset |> List.except (r::[])))
     let common_pattern = rules_subset |> get_rules_common_pattern reference
@@ -96,7 +96,7 @@ let rec public factorise_rules (g: Grammar) (rules_subset: Rule list): Grammar =
 
     (*Add the new non-terminal used as new rules symbol*)
     let axiom =
-        reference.Token.Symbol
+        reference.Axiom.Symbol
         |> get_extended_name "_fact" (g.NonTerminals |> List.ofSeq |> List.map (fun nt -> nt.Symbol))
         |> add_as_non_terminal g
 
@@ -116,7 +116,7 @@ let rec public factorise_rules (g: Grammar) (rules_subset: Rule list): Grammar =
     |> add_rules_to_grammar axiom.Symbol new_derivations
 
     (*Create the common pattern rule*)
-    |> add_rule_to_grammar reference.Token.Symbol common_pattern
+    |> add_rule_to_grammar reference.Axiom.Symbol common_pattern
     |> add_non_terminal_to_derivation axiom.Symbol
     |> ignore
 
@@ -125,7 +125,7 @@ let rec public factorise_rules (g: Grammar) (rules_subset: Rule list): Grammar =
     let filtered_new_rules =
         g.Rules
         |> List.ofSeq
-        |> List.filter(fun r -> r.Token.Symbol = axiom.Symbol)
+        |> List.filter(fun r -> r.Axiom.Symbol = axiom.Symbol)
     if filtered_new_rules |> need_factorisation 
         then 
             filtered_new_rules 
@@ -137,7 +137,7 @@ let rec public factorise_rules (g: Grammar) (rules_subset: Rule list): Grammar =
     let filtered_rules =
         g.Rules
         |> List.ofSeq
-        |> List.filter(fun r -> r.Token.Symbol = rules_subset.Head.Token.Symbol)
+        |> List.filter(fun r -> r.Axiom.Symbol = rules_subset.Head.Axiom.Symbol)
 
     match (filtered_rules |> need_factorisation) with
         | true -> filtered_rules |> factorise_rules g
@@ -148,7 +148,7 @@ let rec public factorise_rules (g: Grammar) (rules_subset: Rule list): Grammar =
 let rec public factorise (g: Grammar): Grammar =
     g.Rules 
     |> List.ofSeq 
-    |> List.groupBy(fun (r:Rule) -> r.Token.Symbol)
+    |> List.groupBy(fun (r:Rule) -> r.Axiom.Symbol)
     |> List.filter(fun (_, l) -> need_factorisation l)
     |> List.iter(fun (_, r) -> r |> factorise_rules g |> ignore)
     g

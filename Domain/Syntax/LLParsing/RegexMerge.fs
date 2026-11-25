@@ -27,7 +27,7 @@ let rec private merge_same_symbol_regex (g: Grammar) (symbol: ISymbol) =
     let regexs =
         g.RegularExpressions
         |> List.ofSeq
-        |> List.filter (fun rg -> rg.Token.Symbol = symbol)
+        |> List.filter (fun rg -> rg.Axiom.Symbol = symbol)
 
     (*Computes the new pattern*)
     let new_pattern = 
@@ -47,12 +47,12 @@ let rec private merge_same_symbol_rules (g: Grammar) (symbol: ISymbol) =
     let rules = 
         g.Rules
         |> List.ofSeq
-        |> List.filter (fun r -> r.Token.Symbol = symbol && r.Derivation.Count > 0)
+        |> List.filter (fun r -> r.Axiom.Symbol = symbol && r.Derivation.Count > 0)
         |> List.filter (fun r -> 
             r.Derivation[0].Type = GrammarTokenType.NonTerminal &&
             g.RegularExpressions
             |> List.ofSeq
-            |> List.exists (fun rg -> rg.Token.Symbol = r.Derivation[0].Symbol)
+            |> List.exists (fun rg -> rg.Axiom.Symbol = r.Derivation[0].Symbol)
         )
 
     (*Computes symbols of regex to merge*)
@@ -76,7 +76,7 @@ let rec private merge_same_symbol_rules (g: Grammar) (symbol: ISymbol) =
             let new_pattern =
                 g.RegularExpressions
                 |> List.ofSeq
-                |> List.filter (fun rg -> symbols |> List.contains rg.Token.Symbol)
+                |> List.filter (fun rg -> symbols |> List.contains rg.Axiom.Symbol)
                 |> List.map (_.Pattern)
                 |> merge_patterns
 
@@ -92,7 +92,7 @@ let rec private merge_same_symbol_rules (g: Grammar) (symbol: ISymbol) =
             let derivation = r |> remove_first_token
             g
             |> remove_rule_from_grammar r
-            |> add_rule_to_grammar r.Token.Symbol (new_token::[])
+            |> add_rule_to_grammar r.Axiom.Symbol (new_token::[])
             |> expand_rule_derivation derivation
             |> ignore)
     g
@@ -110,7 +110,7 @@ let merge_regexs (g: Grammar) =
     |> List.filter (fun nt ->
         g.RegularExpressions
         |> List.ofSeq
-        |> List.exists (fun rg -> rg.Token.Symbol = nt.Symbol)
+        |> List.exists (fun rg -> rg.Axiom.Symbol = nt.Symbol)
     )
     |> List.iter (fun nt -> merge_same_symbol_regex g nt.Symbol |> ignore)
 
@@ -124,7 +124,7 @@ let merge_regexs (g: Grammar) =
 [<CompiledName("RemoveUnreachableRegexs")>]
 let rec public eliminate_unused_regexs (regexs: RegularExpression list) (unused: ISymbol list) (g: Grammar) =
     regexs |> List.iter (fun r ->
-            if unused |> List.contains r.Token.Symbol
+            if unused |> List.contains r.Axiom.Symbol
             then g |> remove_regexs_from_grammar (r::[]) |> ignore
         )
 

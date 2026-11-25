@@ -90,25 +90,16 @@ let get_complementary (universe: ISymbol list) (symbols: ISymbol list) =
 
 /// Add an empty rule to the grammar
 let internal add_empty_rule_to_grammar (symbol: ISymbol) (g: Grammar) = 
-    let rule = Rule(g)
-                .GetBuilder()
-                .SetToken(NonTerminal(symbol, -1)) 
-                .Build()
-    g.GetBuilder().Add(rule) |> ignore
+    let (_, rule) = g.GetBuilder().AddRule(symbol.Name, -1)
     rule
 
 /// Add a rule with a derivation to the grammar
 let internal add_rule_to_grammar (symbol: ISymbol) (derivation:GrammarToken list) (g: Grammar) = 
-    let rule = Rule(g)
-    let builder = rule
-                    .GetBuilder()
-                    .SetToken(NonTerminal(symbol, -1))
+    let (_, rule) = g.GetBuilder().AddRule(symbol.Name, -1)
+    let builder = rule.GetBuilder()
     derivation |> List.iter (
-        fun t -> 
-                builder.Add(t) 
-                |> ignore
-        )
-    g.GetBuilder().Add(rule) |> ignore
+        fun t -> builder.Add(t.Name, t.Line) |> ignore
+    )
     rule
 
 /// Add multiple rules with derivations to the grammar
@@ -120,14 +111,13 @@ let internal add_rules_to_grammar (symbol: ISymbol) (derivations:GrammarToken li
 
 /// Add a non-terminal to the derivation of a rule
 let internal add_non_terminal_to_derivation (symbol: ISymbol) (rule: Rule) : Rule =
-    rule.GetBuilder().Add(NonTerminal(symbol, -1)) |> ignore
+    rule.GetBuilder().Add(symbol.Name, -1) |> ignore
     rule
 
 /// Expand the derivation of a rule with a list of tokens
 let internal expand_rule_derivation (tokens: GrammarToken list) (rule: Rule) : Rule =
     tokens 
-    |> List.map (fun t -> rule.GetBuilder().Add(t)) 
-    |> ignore
+    |> List.iter (fun t -> rule.GetBuilder().Add(t.Name, t.Line) |> ignore)
     rule
 
 /// Get a new derivation by removing the first token from a given derivation
@@ -152,12 +142,8 @@ let internal remove_rules_from_grammar (rules: Rule list) (g: Grammar) =
 
 /// Add a regular expression to the grammar
 let internal add_regex_to_grammar (symbol: ISymbol) (pattern: string) (g: Grammar) =
-    let regex = RegularExpression(g)
-                    .GetBuilder()
-                    .SetToken(NonTerminal(symbol, -1))
-                    .AddSymbols(pattern)
-                    .Build()
-    g.GetBuilder().Add(regex) |> ignore
+    let (_, regex) = g.GetBuilder().AddRegularExpression(symbol.Name, -1)
+    regex.GetBuilder().AddSymbols(pattern) |> ignore
     regex
 
 /// Remove a regular expression from the grammar

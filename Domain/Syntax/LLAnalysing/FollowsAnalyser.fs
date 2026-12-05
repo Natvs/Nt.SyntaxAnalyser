@@ -3,7 +3,7 @@
 open Nt.Parser.Symbols;
 open Nt.Syntax.Structures
 open Nt.Syntax.Builders
-open Nt.Syntax.LLAnalysing.Utils
+open Nt.Syntax.LLAnalysing
 
 /// Compute follows for a single derivation sequence
 let rec private get_sequence_follows 
@@ -16,22 +16,22 @@ let rec private get_sequence_follows
     match derivation with
     | [] -> follows
     | token::tail when token.Type = GrammarTokenType.Terminal -> (rule_symbol, tail) ||> get_sequence_follows empty_generators firsts follows
-    | token::tail when tail |> is_sequence_empty_generator empty_generators -> 
+    | token::tail when tail |> Utils.is_sequence_empty_generator empty_generators -> 
         let _get_new_follows_set (opt: Set<SyntaxSymbol> option) = 
             match opt with
             | Some lst -> match follows.TryFind(rule_symbol :?> SyntaxSymbol) with
-                            | Some fv -> Some( lst + (tail |> get_sequence_firsts empty_generators firsts) + fv )
-                            | None -> Some( lst + (tail |> get_sequence_firsts empty_generators firsts) )
+                            | Some fv -> Some( lst + (tail |> Utils.get_sequence_firsts empty_generators firsts) + fv )
+                            | None -> Some( lst + (tail |> Utils.get_sequence_firsts empty_generators firsts) )
             | None -> match follows.TryFind(rule_symbol :?> SyntaxSymbol) with
-                            | Some fv -> Some( (tail |> get_sequence_firsts empty_generators firsts) + fv )
-                            | None -> Some( tail |> get_sequence_firsts empty_generators firsts )
+                            | Some fv -> Some( (tail |> Utils.get_sequence_firsts empty_generators firsts) + fv )
+                            | None -> Some( tail |> Utils.get_sequence_firsts empty_generators firsts )
         let new_follows = follows.Change (token.Symbol :?> SyntaxSymbol, _get_new_follows_set)
         (rule_symbol, tail) ||> get_sequence_follows empty_generators firsts new_follows
     | token::tail -> 
         let _get_new_follows_set (opt: Set<SyntaxSymbol> option) = 
             match opt with
-            | Some lst -> Some( lst + (tail |> get_sequence_firsts empty_generators firsts) )
-            | None -> Some( tail |> get_sequence_firsts empty_generators firsts )
+            | Some lst -> Some( lst + (tail |> Utils.get_sequence_firsts empty_generators firsts) )
+            | None -> Some( tail |> Utils.get_sequence_firsts empty_generators firsts )
         let new_follows = follows.Change (token.Symbol :?> SyntaxSymbol, _get_new_follows_set)
         (rule_symbol, tail) ||> get_sequence_follows empty_generators firsts new_follows
 
@@ -51,7 +51,7 @@ let rec private get_follows
 /// Recursively compute follows until no changes occur
 let rec private get_all_follows (empty_generators: ISymbol list) (firsts: Map<SyntaxSymbol, Set<SyntaxSymbol>>) (follows: Map<SyntaxSymbol, Set<SyntaxSymbol>>) (rules: Rule list) =
     let new_follows = rules |> get_follows empty_generators firsts follows
-    if (follows, new_follows) ||> compare_maps
+    if (follows, new_follows) ||> Utils.compare_maps
         then new_follows
         else rules |> get_all_follows empty_generators firsts new_follows
 

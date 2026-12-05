@@ -1,23 +1,24 @@
 ﻿module Nt.Syntax.LLParsing.Derecursivation
 
 open Nt.Parser.Symbols
+open Nt.Syntax
 open Nt.Syntax.Structures
-open Nt.Syntax.LLParsing.Utils
+open Nt.Syntax.LLParsing
 
 /// Checks if a given non-terminal needs direct derecursivation
 let private need_direct_derecursivation (g: Grammar) (s: ISymbol): bool =
     g.Rules
     |> List.ofSeq
     |> List.filter(fun r -> r.Axiom.Symbol = s && r.Derivation.Count > 0)
-    |> List.filter(fun r -> r.Derivation[0] |> compare_token s GrammarTokenType.NonTerminal)
+    |> List.filter(fun r -> r.Derivation[0] |> Utils.compare_token s GrammarTokenType.NonTerminal)
     |> List.isEmpty = false
 
 /// Eliminates direct left recursivity for a given non-terminal in the grammar
 let private eliminate_direct_recursivity (s: ISymbol) (g:Grammar) =
     let axiom =
         s
-        |> get_extended_name "_rec" (g.NonTerminals |> List.ofSeq |> List.map (fun nt -> nt.Symbol))
-        |> add_as_non_terminal g
+        |> Utils.get_extended_name "_rec" (g.NonTerminals |> List.ofSeq |> List.map (fun nt -> nt.Symbol))
+        |> Utils.add_as_non_terminal g
 
     let rules = 
         g.Rules
@@ -26,29 +27,29 @@ let private eliminate_direct_recursivity (s: ISymbol) (g:Grammar) =
          
     (*Add an empty rule with the new symbol*)
     g
-    |> add_empty_rule_to_grammar axiom.Symbol
+    |> Utils.add_empty_rule_to_grammar axiom.Symbol
     |> ignore
          
     (*Add new symbol to the end of non-recursive rules*)
     rules
-    |> List.filter(fun r -> r.Derivation[0] |> compare_token s GrammarTokenType.NonTerminal = false )
+    |> List.filter(fun r -> r.Derivation[0] |> Utils.compare_token s GrammarTokenType.NonTerminal = false )
     |> List.iter (fun r -> 
         r
-        |> add_non_terminal_to_derivation axiom.Symbol
+        |> Utils.add_non_terminal_to_derivation axiom.Symbol
         |> ignore)
 
     (*Remove recursive rules and add new rules with no direct recursion*)
     rules 
-    |> List.filter (fun r -> r.Derivation[0] |> compare_token s GrammarTokenType.NonTerminal)
+    |> List.filter (fun r -> r.Derivation[0] |> Utils.compare_token s GrammarTokenType.NonTerminal)
     |> List.iter( fun r -> 
         let new_derivation =
             r
-            |> add_non_terminal_to_derivation axiom.Symbol
-            |> remove_first_token
+            |> Utils.add_non_terminal_to_derivation axiom.Symbol
+            |> Utils.remove_first_token
 
         g 
-        |> remove_rule_from_grammar r
-        |> add_rule_to_grammar axiom.Symbol new_derivation
+        |> Utils.remove_rule_from_grammar r
+        |> Utils.add_rule_to_grammar axiom.Symbol new_derivation
         |> ignore)
 
     g
@@ -60,7 +61,7 @@ let private eliminate_symbol_indirect_recursivity (axiom: ISymbol) (first_symbol
     let recursive_rules = 
         rules 
         |> List.filter(fun r -> r.Axiom.Symbol = axiom && r.Derivation.Count > 0)
-        |> List.filter(fun r -> r.Derivation[0] |> compare_token first_symbol GrammarTokenType.NonTerminal &&
+        |> List.filter(fun r -> r.Derivation[0] |> Utils.compare_token first_symbol GrammarTokenType.NonTerminal &&
                                 g.Rules 
                                 |> List.ofSeq 
                                 |> List.exists (fun sr -> sr.Axiom.Symbol = r.Derivation[0].Symbol))
@@ -74,16 +75,16 @@ let private eliminate_symbol_indirect_recursivity (axiom: ISymbol) (first_symbol
     |> List.iter(fun (r: Rule) ->
 
         g
-        |> remove_rule_from_grammar r
+        |> Utils.remove_rule_from_grammar r
         |> ignore
 
-        let extra_derivation = r |> remove_first_token
+        let extra_derivation = r |> Utils.remove_first_token
 
         symbol_rules
         |> List.iter(fun sr ->
             g
-            |> add_rule_to_grammar axiom (sr.Derivation |> List.ofSeq)
-            |> expand_rule_derivation extra_derivation
+            |> Utils.add_rule_to_grammar axiom (sr.Derivation |> List.ofSeq)
+            |> Utils.expand_rule_derivation extra_derivation
             |> ignore)
     )
 
@@ -103,8 +104,8 @@ let public eliminate_recursivity (g: Grammar) =
     let nonTerminals = 
         g.NonTerminals
         |> List.ofSeq
-        |> List.map(fun nt -> nt.Symbol :?> Nt.Syntax.LLAnalysing.SyntaxSymbol)
-        |> Nt.Syntax.LLAnalysing.Utils.get_ordered_symbols
+        |> List.map(fun nt -> nt.Symbol :?> SyntaxSymbol)
+        |> LLAnalysing.Utils.get_ordered_symbols
         |> List.map(fun s -> s :> ISymbol)
 
     (*Get symbols that generate regular expressions*)

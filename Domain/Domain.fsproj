@@ -8,6 +8,13 @@
 	</PropertyGroup>
 	
 	<ItemGroup Label="Utilities">
+		<Compile Include="Syntax\Structures\SyntaxExceptionInfo.fs" />
+		<Compile Include="Syntax\Structures\SyntaxSymbol.fs" />
+		<Compile Include="syntax\Structures\SyntaxNode.fs" />
+		<Compile Include="Syntax\Structures\AnalyseSet.fs" />
+		<Compile Include="Syntax\Structures\AnalyseResult.fs" />
+		<Compile Include="Syntax\Structures\AnalyserContext.fs" />
+		<Compile Include="Syntax\Exceptions\SyntaxException.fs" />
 		<Compile Include="Syntax\Comparator.fs" />
 		<Compile Include="Syntax\LLParsing\Utils.fs" />
 		<Compile Include="Syntax\LLAnalysing\Utils.fs" />
@@ -47,6 +54,10 @@
 
 	<ItemGroup>
 		<PackageReference Update="FSharp.Core" Version="11.0.101" />
+	</ItemGroup>
+
+	<ItemGroup>
+	  <Folder Include="Syntax\Exceptions\" />
 	</ItemGroup>
 
 </Project>

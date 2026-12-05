@@ -1,5 +1,6 @@
 ﻿using Nt.Syntax.Automaton;
 using Nt.Syntax.LLAnalysing;
+using Nt.Syntax.Structures;
 
 namespace Nt.Syntax.Actions
 {
@@ -48,7 +49,7 @@ namespace Nt.Syntax.Actions
             }
         }
 
-        private static void PrintAnalyseResult(LL1Analyser.AnalyseResult analyseResult)
+        private static void PrintAnalyseResult(AnalyseResult analyseResult)
         {
             var error = false;
             foreach (var syntaxException in analyseResult.SyntaxExceptions)
@@ -56,7 +57,7 @@ namespace Nt.Syntax.Actions
                 error = true;
                 Console.WriteLine($"Syntax error at line {syntaxException.Parsed}: unexpected symbol {syntaxException.Parsed.Symbol.Name}.");
             }
-            if (analyseResult.EndOfFileStatus == LL1Analyser.EndOfFileStatus.Failed)
+            if (analyseResult.EndOfFileStatus == EndOfFileStatus.Failed)
             {
                 error = true;
                 Console.WriteLine("Syntax error: unexpected end of file.");

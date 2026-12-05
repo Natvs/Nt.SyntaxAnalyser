@@ -3,8 +3,6 @@ namespace Nt.Syntax.Exceptions
 open Nt.Parser.Structures
 open Nt.Syntax.Structures
 open Nt.Syntax.LLAnalysing
-open Nt.Syntax.LLAnalysing.LL1AnalyseSet
-open Nt.Syntax.LLAnalysing.SyntaxAnalyser
 
 type public AxiomNotSetException() =
     inherit System.Exception("Axiom not set in the grammar. Please set the axiom before parsing.")

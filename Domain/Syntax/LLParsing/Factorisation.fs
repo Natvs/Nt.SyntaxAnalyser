@@ -1,7 +1,7 @@
 ﻿module Nt.Syntax.LLParsing.Factorisation
 
 open Nt.Syntax.Structures
-open Nt.Syntax.LLParsing.Utils
+open Nt.Syntax.LLParsing
 
 exception public EmptyPatternException of string
 exception public PatternNotFoundException of string
@@ -97,8 +97,8 @@ let rec public factorise_rules (g: Grammar) (rules_subset: Rule list): Grammar =
     (*Add the new non-terminal used as new rules symbol*)
     let axiom =
         reference.Axiom.Symbol
-        |> get_extended_name "_fact" (g.NonTerminals |> List.ofSeq |> List.map (fun nt -> nt.Symbol))
-        |> add_as_non_terminal g
+        |> Utils.get_extended_name "_fact" (g.NonTerminals |> List.ofSeq |> List.map (fun nt -> nt.Symbol))
+        |> Utils.add_as_non_terminal g
 
     (*Creates the new factorisation rules*)
     let new_derivations = 
@@ -110,14 +110,14 @@ let rec public factorise_rules (g: Grammar) (rules_subset: Rule list): Grammar =
         )
 
     (*Remove the rules to factorise from grammar*)
-    g |> remove_rules_from_grammar factorised_rules
+    g |> Utils.remove_rules_from_grammar factorised_rules
 
     (*Add the new factorisation rules to the grammar*)
-    |> add_rules_to_grammar axiom.Symbol new_derivations
+    |> Utils.add_rules_to_grammar axiom.Symbol new_derivations
 
     (*Create the common pattern rule*)
-    |> add_rule_to_grammar reference.Axiom.Symbol common_pattern
-    |> add_non_terminal_to_derivation axiom.Symbol
+    |> Utils.add_rule_to_grammar reference.Axiom.Symbol common_pattern
+    |> Utils.add_non_terminal_to_derivation axiom.Symbol
     |> ignore
 
 

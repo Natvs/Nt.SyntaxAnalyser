@@ -1,16 +1,7 @@
 namespace Nt.Syntax.LLAnalysing
 
-open Nt.Syntax.Comparator
-
-type SyntaxNodeType =
-    | Node
-    | Terminal
-
-type SyntaxNode = {
-    Type: SyntaxNodeType
-    Symbol: SyntaxSymbol
-    Children: SyntaxNode list
-}
+open Nt.Syntax
+open Nt.Syntax.Structures
 
 module SyntaxTree =
 
@@ -25,7 +16,7 @@ module SyntaxTree =
     [<CompiledName("CompareTrees")>]
     let rec public compare_syntax_trees (t1: SyntaxNode) (t2: SyntaxNode) =
         match t1, t2 with
-        | _ when compare_tokens t1.Symbol t2.Symbol ->
+        | _ when Comparator.compare_tokens t1.Symbol t2.Symbol ->
             let children1 = List.ofSeq t1.Children
             let children2 = List.ofSeq t2.Children
             children1.Length = children2.Length &&

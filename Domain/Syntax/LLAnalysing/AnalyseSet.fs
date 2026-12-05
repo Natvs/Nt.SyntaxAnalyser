@@ -3,31 +3,6 @@
 open Nt.Parser.Symbols
 open Nt.Syntax.Structures
 open Nt.Syntax.LLAnalysing
-open Nt.Syntax.LLAnalysing.Utils
-
-/// Structure containing a grammar rule enriched with directive symbols
-type internal EnrichedRule = {
-    Token : NonTerminal
-    Derivation : GrammarToken list
-    DirectiveSymbols : Set<SyntaxSymbol>
-}
-
-/// Structure containing a regex pattern enriched with start and end anchors
-type internal EnrichedRegex = {
-    Token : NonTerminal
-    Pattern : string
-}
-
-/// Structure containing the lookahead set of a grammar
-type internal AnalyseSet = {
-    Axiom: SyntaxSymbol
-    EOF: SyntaxSymbol
-    Terminals: SyntaxSymbol list
-    NonTerminals: SyntaxSymbol list
-    Checkpoints: SyntaxSymbol list
-    Rules: EnrichedRule list
-    RegEx: EnrichedRegex list
-}
 
 /// Get a structure containing rule information enriched with directive symbols
 let private get_enriched_rule (empty_generators: ISymbol list) (firsts: Map<SyntaxSymbol, Set<SyntaxSymbol>>) (follows: Map<SyntaxSymbol, Set<SyntaxSymbol>>) (rule: Rule) =
@@ -37,20 +12,21 @@ let private get_enriched_rule (empty_generators: ISymbol list) (firsts: Map<Synt
                 follows.TryFind(rule.Axiom.Symbol :?> SyntaxSymbol)
                 |> Option.defaultValue Set.empty
             let directive_symbols = 
-                if is_sequence_empty_generator empty_generators (rule.Derivation |> List.ofSeq)
+                if Utils.is_sequence_empty_generator empty_generators (rule.Derivation |> List.ofSeq)
                     then rule.Derivation 
                             |> List.ofSeq
-                            |> get_sequence_firsts empty_generators firsts
+                            |> Utils.get_sequence_firsts empty_generators firsts
                             |> Set.union token_follows
                     else rule.Derivation 
                             |> List.ofSeq
-                            |> get_sequence_firsts empty_generators firsts
+                            |> Utils.get_sequence_firsts empty_generators firsts
+
             { Token = rule.Axiom; Derivation = rule.Derivation |> List.ofSeq; DirectiveSymbols = directive_symbols }
         else 
             let directive_symbols =
                 rule.Derivation
                 |> List.ofSeq
-                |> get_sequence_firsts empty_generators firsts
+                |> Utils.get_sequence_firsts empty_generators firsts
             { Token = rule.Axiom; Derivation = rule.Derivation |> List.ofSeq; DirectiveSymbols = directive_symbols }
 
 /// Get a pattern enriched with start and end anchors

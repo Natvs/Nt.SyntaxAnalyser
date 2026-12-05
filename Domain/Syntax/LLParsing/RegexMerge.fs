@@ -3,10 +3,10 @@
 open Nt.Parser.Symbols
 open Nt.Syntax
 open Nt.Syntax.Structures
-open Nt.Syntax.LLParsing.Utils
+open Nt.Syntax.LLParsing
 
-exception public EmptyRegExPatternException
-exception public EmptyRegExNameException
+exception private EmptyRegExPatternException
+exception private EmptyRegExNameException
 
 /// Get the merged regex patterns separated by '|'
 let rec private merge_patterns (patterns: string list) =
@@ -37,8 +37,8 @@ let rec private merge_same_symbol_regex (g: Grammar) (symbol: ISymbol) =
 
     (*Remove the old regexs and add the merged one to the grammar*)
     g
-    |> remove_regexs_from_grammar regexs
-    |> add_regex_to_grammar symbol new_pattern
+    |> Utils.remove_regexs_from_grammar regexs
+    |> Utils.add_regex_to_grammar symbol new_pattern
     |> ignore
 
 /// Merge the regexs when multiple rules start with the a regex symbol
@@ -67,10 +67,10 @@ let rec private merge_same_symbol_rules (g: Grammar) (symbol: ISymbol) =
             |> List.map (fun s -> s.Name)
             |> merge_names
 
-        if new_name |> is_symbol_existing (g.NonTerminals |> List.ofSeq |> List.map (fun nt -> nt.Symbol)) = false then
+        if new_name |> Utils.is_symbol_existing (g.NonTerminals |> List.ofSeq |> List.map (fun nt -> nt.Symbol)) = false then
             let axiom = 
                 new_name
-                |> add_as_non_terminal g
+                |> Utils.add_as_non_terminal g
 
             (*Add the new merged regex to the grammar*)
             let new_pattern =
@@ -81,7 +81,7 @@ let rec private merge_same_symbol_rules (g: Grammar) (symbol: ISymbol) =
                 |> merge_patterns
 
             g
-            |> add_regex_to_grammar axiom.Symbol new_pattern
+            |> Utils.add_regex_to_grammar axiom.Symbol new_pattern
             |> ignore
 
         let new_token = g.NonTerminals.Get(fun nt -> nt.Name = new_name).Clone(-1)
@@ -89,11 +89,11 @@ let rec private merge_same_symbol_rules (g: Grammar) (symbol: ISymbol) =
         (*Remove old rules and create new ones with the merged symbol*)
         rules
         |> List.iter (fun r -> 
-            let derivation = r |> remove_first_token
+            let derivation = r |> Utils.remove_first_token
             g
-            |> remove_rule_from_grammar r
-            |> add_rule_to_grammar r.Axiom.Symbol (new_token::[])
-            |> expand_rule_derivation derivation
+            |> Utils.remove_rule_from_grammar r
+            |> Utils.add_rule_to_grammar r.Axiom.Symbol (new_token::[])
+            |> Utils.expand_rule_derivation derivation
             |> ignore)
     g
 
@@ -125,7 +125,7 @@ let merge_regexs (g: Grammar) =
 let rec public eliminate_unused_regexs (regexs: RegularExpression list) (unused: ISymbol list) (g: Grammar) =
     regexs |> List.iter (fun r ->
             if unused |> List.contains r.Axiom.Symbol
-            then g |> remove_regexs_from_grammar (r::[]) |> ignore
+            then g |> Utils.remove_regexs_from_grammar (r::[]) |> ignore
         )
 
     let new_regexs = g.RegularExpressions |> List.ofSeq

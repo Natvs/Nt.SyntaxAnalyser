@@ -5,23 +5,8 @@ open System.Text.RegularExpressions
 open Nt.Parser
 open Nt.Parser.Structures
 open Nt.Syntax.Structures
-open Nt.Syntax.LLAnalysing.SyntaxAnalyser
-open Nt.Syntax.LLAnalysing.LL1AnalyseSet
-open Nt.Syntax.LLAnalysing.Utils
+open Nt.Syntax.LLAnalysing
 open Nt.Syntax.Exceptions
-
-
-/// Final status of the end of file analysis
-type public EndOfFileStatus =
-    | Valid = 0
-    | Failed = 1
-
-/// Result of the analysis process
-type public AnalyseResult = {
-    Node: SyntaxNode
-    SyntaxExceptions: SyntaxExceptionInfo list
-    EndOfFileStatus: EndOfFileStatus
-}
 
 /// Check if a grammar token is a checkpoint
 let private is_check_point (context: AnalyserContextType) (token: GrammarToken) =

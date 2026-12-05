@@ -1,37 +1,8 @@
-namespace Nt.Syntax.LLAnalysing.SyntaxAnalyser
+namespace Nt.Syntax.LLAnalysing
 
 open Nt.Parser.Structures
-open Nt.Syntax.LLAnalysing
-open Nt.Syntax.LLAnalysing.Utils
-open Nt.Syntax.LLAnalysing.LL1AnalyseSet
-
-/// Information about a syntax exception encountered during analysis
-type SyntaxExceptionInfo = {
-    Parsed: ParsedToken
-}
-
-/// Context for the LL1 analyser, containing all the necessary information for the analysis process
-type internal AnalyserContextType = {
-    Terminals: SyntaxSymbol list
-    NonTerminals: SyntaxSymbol list
-    EOF: SyntaxSymbol
-    Rules: EnrichedRule list
-    Regexs: EnrichedRegex list
-    Parsed : ParsedToken list
-    ErrorCheckpoint : SyntaxSymbol list
-    Node: Option<SyntaxNode>
-    CurrentIndex : int
-    SyntaxError: bool
-    SyntaxExceptionsList : SyntaxExceptionInfo list
-}
-
-/// Exception for syntax errors encountered during analysis
-type internal SyntaxException (token: ParsedToken, context: AnalyserContextType) =
-    inherit System.Exception(
-        sprintf "Syntax error: unexpected token '%s' (line %d)" token.Symbol.Name token.Line
-    )
-    member _.Token = token
-    member _.Context = context
+open Nt.Syntax.Structures
+open Nt.Syntax.Exceptions
 
 /// Module containing method for manipulating an analyser context
 module AnalyserContext =

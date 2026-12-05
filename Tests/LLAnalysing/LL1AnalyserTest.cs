@@ -1,4 +1,5 @@
 ﻿using Nt.Syntax;
+using Nt.Syntax.Structures;
 using Nt.Syntax.LLAnalysing;
 
 
@@ -40,7 +41,7 @@ namespace Nt.Tests.Syntax.LLAnalysing
 
     public class LL1AnalyserTest
     {
-        private static LL1Analyser.AnalyseResult AnalyseString(string filename, string value)
+        private static AnalyseResult AnalyseString(string filename, string value)
         {
             var reader = SourceReader.CreateFromFile(filename, ['\n', ' '], [";", "="], [';']);
             var analyseResult = reader.AnalyseString(value);
@@ -48,7 +49,7 @@ namespace Nt.Tests.Syntax.LLAnalysing
             return analyseResult;
         }
 
-        private static void AssertSyntaxError(LL1Analyser.AnalyseResult result, List<string> expected)
+        private static void AssertSyntaxError(AnalyseResult result, List<string> expected)
         {
             Assert.Equal(expected.Count, result.SyntaxExceptions.Length);
             foreach (var expected_symbol in expected)
@@ -58,13 +59,13 @@ namespace Nt.Tests.Syntax.LLAnalysing
             }
         }
 
-        private static void AssertValidResult(LL1Analyser.AnalyseResult result)
+        private static void AssertValidResult(AnalyseResult result)
         {
             Assert.Empty(result.SyntaxExceptions);
-            Assert.Equal(LL1Analyser.EndOfFileStatus.Valid, result.EndOfFileStatus);
+            Assert.Equal(EndOfFileStatus.Valid, result.EndOfFileStatus);
         }
 
-        private static void AssertValidTree(LL1Analyser.AnalyseResult result, Node expected)
+        private static void AssertValidTree(AnalyseResult result, Node expected)
         {
             Assert.True(expected.CompareWith(result.Node));
         }
@@ -75,7 +76,7 @@ namespace Nt.Tests.Syntax.LLAnalysing
             var result = AnalyseString("../../../Resources/Analyse/grammar_1.txt", "a");
 
             Assert.Empty(result.SyntaxExceptions);
-            Assert.Equal(LL1Analyser.EndOfFileStatus.Valid, result.EndOfFileStatus);
+            Assert.Equal(EndOfFileStatus.Valid, result.EndOfFileStatus);
         }
 
         [Fact]
@@ -188,7 +189,7 @@ namespace Nt.Tests.Syntax.LLAnalysing
 
             AssertSyntaxError(result, ["#"]);
 
-            Assert.Equal(LL1Analyser.EndOfFileStatus.Valid, result.EndOfFileStatus);
+            Assert.Equal(EndOfFileStatus.Valid, result.EndOfFileStatus);
         }
     }
 }

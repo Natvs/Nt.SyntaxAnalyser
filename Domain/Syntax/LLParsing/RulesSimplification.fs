@@ -3,7 +3,7 @@
 open Nt.Parser.Symbols
 open Nt.Syntax
 open Nt.Syntax.Structures
-open Nt.Syntax.LLParsing.Utils
+open Nt.Syntax.LLParsing
 
 (* Removes the rules that are defined multiple times *)
 
@@ -12,7 +12,7 @@ let rec private eliminate_double_rules (rules: Rule list) (seen: string list) (g
     | [] -> g
     | rule::tail when seen |> List.contains (rule.ToString()) ->
         g 
-        |> remove_rules_from_grammar (rule::[])
+        |> Utils.remove_rules_from_grammar (rule::[])
         |> eliminate_double_rules tail seen
     | rule::tail -> g |> eliminate_double_rules tail ((rule.ToString())::seen)
 
@@ -27,7 +27,7 @@ let public eliminate_identical_rules (g: Grammar) =
 let rec public eliminate_unused_rules (rules: Rule list) (unused: ISymbol list) (g: Grammar) =
     rules |> List.iter (fun r ->
             if unused |> List.contains r.Axiom.Symbol
-            then g |> remove_rules_from_grammar (r::[]) |> ignore
+            then g |> Utils.remove_rules_from_grammar (r::[]) |> ignore
         )
 
     let new_rules = g.Rules |> List.ofSeq
@@ -60,11 +60,11 @@ let rec private replace_non_terminals (unique: ISymbol list) (rules: Rule list) 
                             |> List.ofSeq
                             |> get_new_pattern (g.Rules |> List.ofSeq) unique
         g
-        |> add_rule_to_grammar rule.Axiom.Symbol new_pattern
+        |> Utils.add_rule_to_grammar rule.Axiom.Symbol new_pattern
         |> ignore
 
         g
-        |> remove_rule_from_grammar rule
+        |> Utils.remove_rule_from_grammar rule
         |> ignore
 
         (tail, g) ||> replace_non_terminals unique

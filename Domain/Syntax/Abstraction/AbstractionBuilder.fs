@@ -1,6 +1,6 @@
 namespace Nt.Syntax.Abstraction
 
-module Builder = 
+module AbstractBuilder = 
     open System
     open Nt.Automaton.States
     open Nt.Automaton.Transitions

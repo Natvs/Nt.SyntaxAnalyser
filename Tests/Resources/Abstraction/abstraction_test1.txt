@@ -1,4 +1,6 @@
 TERMINALS (
+	favorite
+	:
 	orange
 	kiwi
 	banana
@@ -9,7 +11,12 @@ NON TERMINALS (
 	FRUIT
 )
 
+AXIOM (
+	AXIOM
+)
+
 RULES (
+	AXIOM -> favorite : FRUIT ;
 	FRUIT -> orange | kiwi | banana ;
 )
 

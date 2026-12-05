@@ -7,23 +7,34 @@
 		<AssemblyName>Nt.SyntaxAnalyser.$(MSBuildProjectName)</AssemblyName>
 	</PropertyGroup>
 	
-	<ItemGroup>
-		<Compile Include="Syntax\Abstraction\AbstractionPayload.fs" />
-		<Compile Include="Syntax\Abstraction\AbstractionBuilder.fs" />
+	<ItemGroup Label="Utilities">
 		<Compile Include="Syntax\Comparator.fs" />
 		<Compile Include="Syntax\LLParsing\Utils.fs" />
 		<Compile Include="Syntax\LLAnalysing\Utils.fs" />
+	</ItemGroup>
+	
+	<ItemGroup Label="Parsing">
 		<Compile Include="Syntax\LLParsing\Factorisation.fs" />
 		<Compile Include="Syntax\LLParsing\Derecursivation.fs" />
 		<Compile Include="Syntax\LLParsing\RulesSimplification.fs" />
 		<Compile Include="Syntax\LLParsing\RegexMerge.fs" />
+	</ItemGroup>
+
+	<ItemGroup Label="Analysis">
 		<Compile Include="Syntax\LLAnalysing\EmptyAnalyser.fs" />
 		<Compile Include="Syntax\LLAnalysing\FirstsAnalyser.fs" />
 		<Compile Include="Syntax\LLAnalysing\FollowsAnalyser.fs" />
 		<Compile Include="Syntax\LLAnalysing\AnalyseSet.fs" />
 		<Compile Include="Syntax\LLAnalysing\SyntaxTree.fs" />
 		<Compile Include="Syntax\LLAnalysing\AnalyserContext.fs" />
+	</ItemGroup>
 
+	<ItemGroup Label="Abstraction">
+		<Compile Include="Syntax\Abstraction\AbstractionPayload.fs" />
+		<Compile Include="Syntax\Abstraction\AbstractionBuilder.fs" />
+	</ItemGroup>
+
+	<ItemGroup Label="Core">
 		<Compile Include="Syntax\Exceptions.fs" />
 		<Compile Include="Syntax\LLParsing\LL1Parser.fs" />
 		<Compile Include="Syntax\LLAnalysing\LL1Analyser.fs" />
@@ -36,11 +47,6 @@
 
 	<ItemGroup>
 		<PackageReference Update="FSharp.Core" Version="11.0.101" />
-	</ItemGroup>
-
-	<ItemGroup>
-
-		<Folder Include="Syntax\Abstraction\" />
 	</ItemGroup>
 
 </Project>

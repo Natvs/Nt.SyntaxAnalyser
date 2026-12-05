@@ -2,13 +2,6 @@ namespace Nt.Syntax.Exceptions
 
 open Nt.Parser.Structures
 open Nt.Syntax.Structures
-open Nt.Syntax.LLAnalysing
-
-type public AxiomNotSetException() =
-    inherit System.Exception("Axiom not set in the grammar. Please set the axiom before parsing.")
-
-/// Exception raised when the analyser reaches the end of the parsed tokens unexpectedly
-exception internal UnexpectedEndOfFileException of AnalyserContextType
 
 /// Exception raised when the analyser finds multiple applicable rules for a given token
 type internal AmbiguousException (token: ParsedToken, rules: EnrichedRule list) =
@@ -30,9 +23,3 @@ type internal AmbiguousException (token: ParsedToken, rules: EnrichedRule list) 
    
     member _.Token = token
     member _.Rules = rules
-
-/// Exception raised when the analyser cannot find a rule for a given non-terminal symbol
-exception public RuleNotFoundException of symbol:SyntaxSymbol
-
-/// Exception raised when the analyser encounters a grammar token of an unknown type. It should never be raised
-exception public UnknownSymbolType of token:GrammarToken

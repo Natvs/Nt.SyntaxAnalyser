@@ -1,4 +1,11 @@
-﻿N = {NOT_EMPTY}
-T = {not_empty}
+﻿NON TERMINALS (
+	NOT_EMPTY
+)
 
-R: NOT_EMPTY -> not_empty ;
+TERMINALS (
+	not_empty
+)
+
+RULES (
+	NOT_EMPTY -> not_empty ;
+)

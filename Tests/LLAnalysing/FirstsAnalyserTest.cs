@@ -1,11 +1,10 @@
 ﻿using Nt.Parser.Symbols;
-using Nt.Syntax;
 using Nt.Syntax.LLAnalysing;
 using static Nt.Tests.Syntax.Utils;
 
 namespace Nt.Tests.Syntax.LLAnalysing
 {
-    public class FirstsAnalyserTest : SetupFixture
+    public class FirstsAnalyserTest
     {
 
         private static Dictionary<string, IEnumerable<string>> GetFirsts(string filename)

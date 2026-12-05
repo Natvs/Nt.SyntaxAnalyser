@@ -23,7 +23,12 @@ type internal AnalyserContextType = {
     SyntaxExceptionsList : SyntaxExceptionInfo list
 }
 
-exception internal SyntaxException of ParsedToken * AnalyserContextType
+type internal SyntaxException (token: ParsedToken, context: AnalyserContextType) =
+    inherit System.Exception(
+        sprintf "Syntax error: unexpected token '%s' (line %d)" token.Symbol.Name token.Line
+    )
+    member _.Token = token
+    member _.Context = context
 
 module AnalyserContext =
     
@@ -69,7 +74,7 @@ module AnalyserContext =
             Node = context.Node
             CurrentIndex = context.CurrentIndex
             SyntaxError = context.SyntaxError
-            SyntaxExceptionsList = context.SyntaxExceptionsList@[{Parsed = ex.Data0}]
+            SyntaxExceptionsList = context.SyntaxExceptionsList@[{Parsed = ex.Token}]
         }
 
     

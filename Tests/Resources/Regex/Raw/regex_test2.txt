@@ -1,14 +1,20 @@
-﻿N = {DIGIT}
+﻿NON TERMINALS (
+	DIGIT
+)
 
-S = DIGIT
+AXIOM (
+	DIGIT
+)
 
-E: DIGIT = 0 ;
-E: DIGIT = 1 ;
-E: DIGIT = 2 ;
-E: DIGIT = 3 ;
-E: DIGIT = 4 ;
-E: DIGIT = 5 ;
-E: DIGIT = 6 ;
-E: DIGIT = 7 ;
-E: DIGIT = 8 ;
-E: DIGIT = 9 ;
+REGULAR EXPRESSIONS (
+	DIGIT = 0
+	DIGIT = 1
+	DIGIT = 2
+	DIGIT = 3
+	DIGIT = 4
+	DIGIT = 5
+	DIGIT = 6
+	DIGIT = 7
+	DIGIT = 8
+	DIGIT = 9
+)

@@ -1,9 +1,24 @@
-﻿N = {A, IDENT, INT}
-T = {var, ;, =}
+﻿NON TERMINALS (
+	A
+	IDENT
+	INT
+)
 
-S = A
+TERMINALS (
+	var
+	;
+	=
+)
 
-R: A -> var IDENT = INT '\; ;
+AXIOM (
+	A
+)
 
-E: IDENT = [a-zA-Z_]+ ;
-E: INT = [1-9][0-9]* ;
+RULES (
+	A -> var IDENT = INT '; ;  
+)
+
+REGULAR EXPRESSIONS (
+	IDENT = [a-zA-Z_]+
+	INT = [1-9][0-9]*
+)

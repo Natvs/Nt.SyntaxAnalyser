@@ -1,11 +1,9 @@
 ﻿using Nt.Syntax.LLAnalysing;
-using Nt.Syntax;
-
 using static Nt.Tests.Syntax.Utils;
 
 namespace Nt.Tests.Syntax.LLAnalysing
 {
-    public class EmptyAnalyserTest : SetupFixture
+    public class EmptyAnalyserTest
     {
         private static List<string> GetEmptyGenerators(string filename)
         {

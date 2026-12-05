@@ -37,12 +37,12 @@ let internal is_symbol_existing (symbols: ISymbol list) (symbol: string)  =
 
 /// Add a symbol as a terminal of a grammar
 let internal add_as_terminal (g: Grammar) (name: string) =
-    g.GetBuilder().AddTerminal(name) |> ignore
+    g.GetBuilder().AddTerminal(name, -1) |> ignore
     g.Terminals.Get(fun t -> t.Name = name)
 
 /// Add a symbol as a non-terminal of a grammar
 let internal add_as_non_terminal (g: Grammar) (name: string) =
-    g.GetBuilder().AddNonTerminal(name) |> ignore
+    g.GetBuilder().AddNonTerminal(name, -1) |> ignore
     g.NonTerminals.Get(fun nt -> nt.Name = name)
 
 /// Remove a terminal from a grammar

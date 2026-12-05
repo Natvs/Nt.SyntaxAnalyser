@@ -1,6 +1,12 @@
-﻿N = {INT}
+﻿NON TERMINALS (
+	INT
+)
 
-S = INT
+AXIOM (
+	INT
+)
 
-E: INT = [1-9][0-9]* ;
-E: INT = 0 ;
+REGULAR EXPRESSIONS (
+	INT = [1-9][0-9]*
+	INT = 0
+)

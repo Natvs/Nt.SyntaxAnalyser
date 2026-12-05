@@ -1,0 +1,22 @@
+TERMINALS (
+	orange
+	kiwi
+	banana
+)
+
+NON TERMINALS (
+	AXIOM
+	FRUIT
+)
+
+RULES (
+	FRUIT -> orange | kiwi | banana ;
+)
+
+ABSTRACTION (
+	
+	AXIOM => ROOT (
+		fruit = FRUIT*
+	)
+
+)

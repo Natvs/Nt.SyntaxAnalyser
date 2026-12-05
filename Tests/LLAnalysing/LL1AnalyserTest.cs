@@ -38,7 +38,7 @@ namespace Nt.Tests.Syntax.LLAnalysing
         }
     }
 
-    public class LL1AnalyserTest : SetupFixture
+    public class LL1AnalyserTest
     {
         private static LL1Analyser.AnalyseResult AnalyseString(string filename, string value)
         {

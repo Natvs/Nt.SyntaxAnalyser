@@ -73,7 +73,7 @@ let rec private next_check_point(context: AnalyserContextType) =
 
 /// Handle a syntax exception by recording it and moving to the next checkpoint
 let private handle_syntax_exception (ex: SyntaxException) =
-    ex.Data1 
+    ex.Context 
     |> AnalyserContext.set_syntax_error true 
     |> AnalyserContext.add_syntax_exception ex 
     |> next_check_point
@@ -82,6 +82,7 @@ let private handle_syntax_exception (ex: SyntaxException) =
 let private reset_syntax_exception (context : AnalyserContextType) =
     context |> AnalyserContext.set_syntax_error false
 
+/// Append a terminal node to the current syntax node in the context
 let private add_child_terminal_node (symbol: SyntaxSymbol) (context: AnalyserContextType) =
     context
     |> AnalyserContext.add_child_node
@@ -200,7 +201,7 @@ let internal analyse_from_analyse_set (analyseSet: AnalyseSet) (parserResult: Pa
         EOF = analyseSet.EOF
         Rules = analyseSet.Rules |> List.ofSeq
         Regexs = analyseSet.RegEx |> List.ofSeq
-        Parsed = (parserResult.GetParsed() |> List.ofSeq)@[new ParsedToken(analyseSet.EOF, 0)]
+        Parsed = (parserResult.GetParsed() |> List.ofSeq)@[new ParsedToken(analyseSet.EOF, -1)]
         ErrorCheckpoint = analyseSet.Checkpoints |> List.ofSeq
         Node = None
         CurrentIndex = 0

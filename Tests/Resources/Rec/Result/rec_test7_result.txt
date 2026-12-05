@@ -1,8 +1,21 @@
-﻿N = {A, B, B_rec1}
-T = {a, b, c}
+﻿NON TERMINALS ( 
+	A
+	B
+	B_rec1
+)
 
-S = A
+TERMINALS ( 
+	a
+	b
+	c
+)
 
-R: A -> B a ;
-R: B -> c B_rec1 ;
-R: B_rec1 -> a b B_rec1 |  ;
+AXIOM ( 
+	A
+)
+
+RULES ( 
+	A -> B a ;
+	B -> c B_rec1 ;
+	B_rec1 -> a b B_rec1 |  ;
+)

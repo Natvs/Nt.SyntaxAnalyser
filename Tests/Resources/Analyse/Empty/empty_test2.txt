@@ -1,3 +1,7 @@
-﻿N = {EMPTY}
+﻿NON TERMINALS (
+	EMPTY
+)
 
-R: EMPTY -> ;
+RULES (
+	EMPTY -> ;
+)

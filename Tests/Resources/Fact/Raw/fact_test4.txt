@@ -1,6 +1,22 @@
-﻿N = {A}
-T = {a, b, c, d, e, f, g, h}
+﻿NON TERMINALS (
+	A
+)
 
-S = A
+TERMINALS (
+	a
+	b
+	c
+	d
+	e
+	f
+	g
+	h
+)
 
-R: A -> a b c | a b d | e f g | e f h ;
+AXIOM (
+	A
+)
+
+RULES (
+	A -> a b c | a b d | e f g | e f h ;
+)

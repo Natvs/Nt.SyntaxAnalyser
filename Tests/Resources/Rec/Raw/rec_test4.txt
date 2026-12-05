@@ -1,6 +1,18 @@
-﻿N = {S, A}
-T = {a, b}
+﻿
+NON TERMINALS (
+	S
+	A
+)
 
-S = A
+TERMINALS (
+	a
+	b
+)
 
-R: A -> A A a | b ;
+AXIOM (
+	A
+)
+
+RULES (
+	A -> A A a | b ;
+)

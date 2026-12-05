@@ -1,5 +1,13 @@
-﻿N = {A, B}
-T = {a}
+﻿NON TERMINALS (
+	A
+	B
+)
 
-R: A -> a B ;
-R: B -> ;
+TERMINALS (
+	a
+)
+
+RULES (
+	A -> a B ;
+	B -> ;
+)

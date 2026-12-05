@@ -1,4 +1,11 @@
-﻿N = {A}
-T = {a}
+﻿NON TERMINALS (
+	A
+)
 
-R: A -> a ;
+TERMINALS (
+	a
+)
+
+RULES (
+	A -> a ;
+)

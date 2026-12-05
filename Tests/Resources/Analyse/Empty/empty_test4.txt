@@ -1,4 +1,9 @@
-﻿N = {A, B}
+﻿NON TERMINALS (
+	A
+	B
+)
 
-R: A -> B ;
-R: B -> ;
+RULES (
+	A -> B ;
+	B -> ;
+)

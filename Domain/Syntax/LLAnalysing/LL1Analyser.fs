@@ -9,10 +9,10 @@ open Nt.Syntax.LLAnalysing.SyntaxAnalyser
 open Nt.Syntax.LLAnalysing.LL1AnalyseSet
 open Nt.Syntax.LLAnalysing.Utils
 
-// Exceptions handled by the analyser
+/// Exception raised when the analyser reaches the end of the parsed tokens unexpectedly
 exception private UnexpectedEndOfFileException of AnalyserContextType
 
-// Exceptions the analyser can trigger
+/// Exception raised when the analyser finds multiple applicable rules for a given token
 type private AmbiguousException (token: ParsedToken, rules: EnrichedRule list) =
     inherit System.Exception(
         let rec get_rules_string (left: EnrichedRule list) =
@@ -33,7 +33,10 @@ type private AmbiguousException (token: ParsedToken, rules: EnrichedRule list) =
     member _.Token = token
     member _.Rules = rules
 
+/// Exception raised when the analyser cannot find a rule for a given non-terminal symbol
 exception public RuleNotFoundException of symbol:SyntaxSymbol
+
+/// Exception raised when the analyser encounters a grammar token of an unknown type. It should never be raised
 exception public UnknownSymbolType of token:GrammarToken
 
 /// Final status of the end of file analysis
@@ -82,16 +85,6 @@ let private handle_syntax_exception (ex: SyntaxException) =
 let private reset_syntax_exception (context : AnalyserContextType) =
     context |> AnalyserContext.set_syntax_error false
 
-/// Append a terminal node to the current syntax node in the context
-let private add_child_terminal_node (symbol: SyntaxSymbol) (context: AnalyserContextType) =
-    context
-    |> AnalyserContext.add_child_node
-        {
-            Type = SyntaxNodeType.Terminal
-            Symbol = symbol
-            Children = []
-        }
-
 /// Handle a terminal token in the parsing process
 let rec private handle_terminal (term: Terminal) (context: AnalyserContextType) =
     let parsed = context.Parsed[context.CurrentIndex]
@@ -102,14 +95,13 @@ let rec private handle_terminal (term: Terminal) (context: AnalyserContextType) 
         else context
     else
         try
-            match parsed.Symbol with
-            | s when s <> term.Symbol -> 
-                    raise (SyntaxException (parsed, context))
-            | _ -> ()
+            if parsed.Symbol <> term.Symbol
+            then raise (SyntaxException (parsed, context))
+
             if (context.CurrentIndex < context.Parsed.Length-1)
             then 
                 context
-                |> add_child_terminal_node (parsed.Symbol :?> SyntaxSymbol)
+                |> AnalyserContext.add_child_terminal_node (parsed.Symbol :?> SyntaxSymbol)
                 |> read 
             else context
         with
@@ -123,17 +115,28 @@ let private handle_regex (symbol: SyntaxSymbol) (context: AnalyserContextType) =
         context
     else
         try 
-            if context.Regexs |> List.exists (fun rg ->
-                rg.Token.Symbol = symbol &&
-                let regex = Regex(rg.Pattern) in regex.IsMatch(parsed.Symbol.Name)
-            ) = false then
-                raise (SyntaxException (parsed, context))       
-            if (context.CurrentIndex < context.Parsed.Length - 1)
-            then 
+
+            let regexs = 
+                context.Regexs 
+                |> List.filter (fun rg -> (rg.Token.Symbol :?> SyntaxSymbol) = symbol)
+                |> List.filter (fun rg -> Regex(rg.Pattern).IsMatch(parsed.Symbol.Name))
+
+            if (regexs.Length = 0)
+            then raise (SyntaxException (parsed, context))
+
+            let regex = regexs |> List.head
+
+            let new_context =
                 context
-                |> add_child_terminal_node (parsed.Symbol :?> SyntaxSymbol)
+                |> AnalyserContext.set_emtpy_node (regex.Token.Symbol :?> SyntaxSymbol)
+                |> AnalyserContext.add_child_terminal_node (parsed.Symbol :?> SyntaxSymbol)
+ 
+            if context.Node.IsSome && (context.CurrentIndex < context.Parsed.Length - 1)
+            then 
+                new_context 
+                |> AnalyserContext.as_child_of context.Node.Value
                 |> read
-            else context
+            else new_context
         with
         | :? SyntaxException as ex -> handle_syntax_exception ex
      

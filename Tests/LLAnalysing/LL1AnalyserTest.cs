@@ -139,9 +139,9 @@ namespace Nt.Tests.Syntax.LLAnalysing
             var result = AnalyseString("../../../Resources/Analyse/grammar_3.txt", "var d = 123;");
             var expected = new Node("A", [
                 new Node("var"),
-                new Node("d"),
+                new Node("IDENT", [new Node("d")]),
                 new Node("="),
-                new Node("123"),
+                new Node("INT", [new Node("123")]),
                 new Node(";")
             ]);
 
@@ -167,14 +167,14 @@ namespace Nt.Tests.Syntax.LLAnalysing
         }
 
         [Fact]
-        public void LL1Analyser_DeclarationStatementWithTwoRegex_ValidSourceCode_ShouldBuilderValidSyntaxTree()
+        public void LL1Analyser_DeclarationStatementWithTwoRegex_ValidSourceCode_ShouldBuildValidSyntaxTree()
         {
             var result = AnalyseString("../../../Resources/Analyse/grammar_4.txt", "var d = e;");
             var expected = new Node("A", [
                     new Node("var"),
-                    new Node("d"),
+                    new Node("IDENT", [new Node("d")]),
                     new Node("="),
-                    new Node("e"),
+                    new Node("IDENT_INT", [new Node("e")]),
                     new Node(";")
             ]);
 

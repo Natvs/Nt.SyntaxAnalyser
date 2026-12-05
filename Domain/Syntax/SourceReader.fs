@@ -9,6 +9,9 @@ open Nt.Syntax.LLAnalysing.LL1Analyser
 open Nt.Syntax.LLAnalysing.LL1AnalyseSet
 open Nt.Syntax.LLParsing.LL1Parser;
 
+type public AxiomNotSetException() =
+    inherit System.Exception("Axiom not set in the grammar. Please set the axiom before parsing.")
+
 type SourceReader (
     grammar: Grammar,
     separators: System.Collections.Generic.List<char>, 
@@ -37,6 +40,7 @@ type SourceReader (
         this.AnalyseString(content)
 
     static member CreateFromGrammar (grammar: Grammar, separators: System.Collections.Generic.List<char>, symbols: System.Collections.Generic.List<string>, checkpoints: System.Collections.Generic.List<char>) =
+        if (grammar.Axiom = null) then raise (AxiomNotSetException())
         SourceReader(grammar |> parse_to_LL1, separators, symbols, checkpoints)
 
     static member CreateFromString (content: string, separators: System.Collections.Generic.List<char>, symbols: System.Collections.Generic.List<string>, checkpoints: System.Collections.Generic.List<char>) =

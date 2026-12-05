@@ -34,19 +34,20 @@ module Builder =
 
     let read_field_value_action (grammar : Grammar) (token : string) =
 
-        let rec is_collection (splits : string list) =
+        let rec is_collection (splits : char list) =
             match splits with
             | [] -> (false, "")
-            | ["*"] -> (true, "")
+            | ['*'] -> (true, "")
             | h::q ->
                 let (is_coll, token) = is_collection q
-                (is_coll, h + token)
+                (is_coll, sprintf "%c%s" h token)
 
         if current_field.IsSome then
-            let splits = token.Split([|'*'|], StringSplitOptions.RemoveEmptyEntries) |> Array.toList
+            let splits = token |> Seq.toList
             let (is_coll, token) = is_collection splits
             current_field.Value.IsCollection <- is_coll
             current_field.Value.Symbol <- token
+
         if current_symbol.IsSome then
             let non_terminal = current_symbol.Value
             let (has_payload, payload) = non_terminal.TryGetPayload<AbstractionPayload>()

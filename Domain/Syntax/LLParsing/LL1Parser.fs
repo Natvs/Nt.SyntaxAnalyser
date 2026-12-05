@@ -1,6 +1,7 @@
 ﻿module Nt.Syntax.LLParsing.LL1Parser
 
 open Nt.Syntax.Structures
+open Nt.Syntax.Exceptions
 open Nt.Syntax.LLParsing.Utils
 open Nt.Syntax.LLParsing.Derecursivation
 open Nt.Syntax.LLParsing.Factorisation
@@ -32,6 +33,8 @@ let private eliminate_unused_items (g: Grammar) =
 /// Parses the grammar to make it LL(1) compliant
 [<CompiledName("Parse")>]
 let public parse_to_LL1(g: Grammar): Grammar =
+    if (g.Axiom = null) then raise (AxiomNotSetException())
+
     g
     |> eliminate_recursivity
     |> factorise
@@ -43,19 +46,27 @@ let public parse_to_LL1(g: Grammar): Grammar =
 /// Read a string and parse it to a grammar
 [<CompiledName("ParseString")>]
 let public parse_grammar_from_string (input: string) =
+
     Nt.Syntax.SyntaxParserConfig.GetConfig().SetSymbolFactory(Nt.Syntax.LLAnalysing.SyntaxSymbolFactory());
     let parser = 
         Nt.Syntax.SyntaxParser()
         |> add_abstraction_rules
-    parser.ParseString(input)
-    |> parse_to_LL1
+
+    let grammar = parser.ParseString(input)
+    if (grammar.Axiom = null) then raise (AxiomNotSetException())
+
+    grammar |> parse_to_LL1
 
 /// Read a file and parse the content to a grammar
 [<CompiledName("ParseFile")>]
 let public parse_grammar_from_file (filename: string) =
+
     Nt.Syntax.SyntaxParserConfig.GetConfig().SetSymbolFactory(Nt.Syntax.LLAnalysing.SyntaxSymbolFactory());
     let parser = 
         Nt.Syntax.SyntaxParser()
         |> add_abstraction_rules
-    parser.ParseFile(filename)
-    |> parse_to_LL1
+
+    let grammar = parser.ParseFile(filename)
+    if (grammar.Axiom = null) then raise (AxiomNotSetException())
+
+    grammar |> parse_to_LL1

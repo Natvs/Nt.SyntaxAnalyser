@@ -50,7 +50,7 @@ namespace Nt.Syntax.Actions
             }
             catch (Exception ex)
             {
-                Console.WriteLine("An error occurred while creating the grammar: " + ex.Message);
+                Console.WriteLine(ex.Message);
             }
             finally
             {
